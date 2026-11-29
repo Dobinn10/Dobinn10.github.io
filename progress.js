@@ -8,7 +8,9 @@
 //       "✓ Tables you can tab through"
 //     (features without ✓ show as not done yet)
 //   • Change `updated` to today's date, and `currentVersion` to the newest
-//     version number (shown on the front page and in the board's stats).
+//     released version (shown on the front page and in the board's stats).
+//     `testingVersion` is the build being tested right now; write "" when
+//     nothing is being tested.
 //   • Swedish: write the Swedish text after a " | " on the same line, e.g.
 //       "✓ Tables you can tab through | Tabeller där Tab hoppar mellan cellerna"
 //     (if there's no " | ", the English text is shown in Swedish too)
@@ -17,8 +19,9 @@
 // ─────────────────────────────────────────────────────────────
 
 window.BARYCENTER = {
-  updated: "26 November 2026 | 26 november 2026",
-  currentVersion: "0.5.10",
+  updated: "29 November 2026 | 29 november 2026",
+  currentVersion: "0.5.31",
+  testingVersion: "0.5.33",
 
   milestones: [
     // ── Done ─────────────────────────────────────────────────
@@ -178,40 +181,91 @@ window.BARYCENTER = {
     {
       status: "done",
       version: "v0.5 · Phase 3 | v0.5 · Fas 3",
-      title: "Banner and embeds | Omslagsbild och inbäddningar",
-      summary: "A cover picture and live previews. Released as 0.5.10. | En omslagsbild och levande förhandsvisningar. Släppt som 0.5.10.",
+      title: "Link cards and videos | Länkkort och videor",
+      summary: "Live previews of web pages inside notes. Released as 0.5.10. | Levande förhandsvisningar av webbsidor i anteckningarna. Släppt som 0.5.10.",
       features: [
-        "✓ Banner image at the top of a note, with its own middle point and zoom | Omslagsbild högst upp i en anteckning, med egen mittpunkt och zoom",
-        "✓ Web previews and YouTube videos inside notes | Förhandsvisning av webbsidor och YouTube-videor i anteckningar",
+        "✓ Web links shown as preview cards, with the site's logo | Webblänkar som förhandsvisningskort, med webbplatsens logga",
+        "✓ YouTube videos that play inside a note | YouTube-videor som spelas upp i anteckningen",
         "✓ Paste a link as a link, a card or a video | Klistra in en länk som länk, kort eller video",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.5 · Phase 4 | v0.5 · Fas 4",
+      title: "Tables | Tabeller",
+      summary: "Tables that feel like Word. Released as 0.5.19. | Tabeller som känns som i Word. Släppt som 0.5.19.",
+      features: [
+        "✓ Insert a table by size, Tab between cells | Infoga en tabell i vald storlek, hoppa mellan celler med Tab",
+        "✓ Add or remove rows and columns, and switch the header row on or off | Lägg till eller ta bort rader och kolumner, och slå på eller av rubrikraden",
+        "✓ Paste cells straight from Excel | Klistra in celler direkt från Excel",
+        "✓ Drag column widths; wide tables scroll sideways | Dra i kolumnbredderna; breda tabeller rullar i sidled",
+        "✓ Pictures, formatting and text sizes inside cells | Bilder, formatering och textstorlekar i cellerna",
+        "✓ Line up each cell's text with a 3 × 3 grid | Placera texten i varje cell med ett rutnät på 3 × 3",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.5 · Phase 5 | v0.5 · Fas 5",
+      title: "Maths | Matematik",
+      summary: "Formulas and calculations, written like in Word. Released as 0.5.29. | Formler och uträkningar, skrivna som i Word. Släppt som 0.5.29.",
+      features: [
+        "✓ Maths with LaTeX, shown as finished formulas | Matematik med LaTeX, som visas som färdiga formler",
+        "✓ Calculations lined up on the = sign, like Word | Uträkningar uppställda efter likhetstecknet, som i Word",
+        "✓ An Equation tab with common symbols and structures (Alt+=) | En ekvationsflik med vanliga symboler och uppställningar (Alt+=)",
+        "✓ Shortcuts like \\alpha for α, right in normal text | Genvägar som \\alpha för α, direkt i vanlig text",
+        "✓ A live preview right under the equation you're writing | En direkt förhandsvisning precis under ekvationen du skriver",
+        "✓ Time left on the start screen: a life in weeks | Tid kvar på startskärmen: ett liv i veckor",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.5.30 · Pages | v0.5.30 · Sidor",
+      title: "Habits and time | Vanor och tid",
+      summary: "Two new pages next to the notes, switched with Alt+1, 2 and 3. | Två nya sidor bredvid anteckningarna, som du växlar mellan med Alt+1, 2 och 3.",
+      features: [
+        "✓ A page bar on the left: Notes, Habits and Time | Ett sidfält till vänster: Anteckningar, Vanor och Tid",
+        "✓ Habits as yes / no, counts, minutes or your own unit, with daily or weekly goals | Vanor som ja / nej, antal, minuter eller egen enhet, med mål per dag eller vecka",
+        "✓ A calm “This week” board, a year heatmap and progress graphs | En lugn tavla för ”Den här veckan”, en värmekarta över året och grafer över framstegen",
+        "✓ Time tracking with your own categories, colours and icons | Tidsregistrering med egna kategorier, färger och ikoner",
+        "✓ Start and stop timers, or add time afterwards by hand | Starta och stoppa timers, eller lägg till tid i efterhand",
+        "✓ A 24-hour day view, plus week, month and year bar charts | En dygnsvy på 24 timmar, plus stapeldiagram för vecka, månad och år",
+        "✓ Saved as their own files in the notes folder | Sparas som egna filer i mappen med anteckningar",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.5.31 · Check-up | v0.5.31 · Genomgång",
+      title: "A big code review | En stor kodgranskning",
+      summary: "The whole app read through and made sturdier. Looks and works as before. | Hela appen genomläst och gjord stabilare. Ser ut och fungerar som förut.",
+      features: [
+        "✓ Closing the window saves your last words first | När fönstret stängs sparas dina sista ord först",
+        "✓ Safer saving: a note is fully on the disk before it replaces the old one | Säkrare sparande: en anteckning ligger helt på disken innan den ersätter den gamla",
+        "✓ The browser's own keys, like F5, no longer do anything odd | Webbläsarens egna tangenter, som F5, gör inte längre något konstigt",
+        "✓ Enter in a box presses the button you're on | Enter i en ruta trycker på knappen du står på",
+        "✓ Fixes for tables, footnotes and link cards | Rättningar för tabeller, fotnoter och länkkort",
+        "✓ 233 automatic checks, and 78 screens compared pixel by pixel | 233 automatiska kontroller, och 78 skärmbilder som jämförs pixel för pixel",
       ],
     },
 
     // ── In progress ──────────────────────────────────────────
+    {
+      status: "in-progress",
+      version: "v0.5.32–0.5.33 · Before 0.6 | v0.5.32–0.5.33 · Före 0.6",
+      title: "Focus mode and small wishes | Fokusläge och små önskemål",
+      summary: "Built and being tested, then released. | Byggt och testas just nu, sedan släpps det.",
+      features: [
+        "✓ Focus mode: focus rounds and rests, logged as tracked time | Fokusläge: fokusomgångar och pauser, som sparas som registrerad tid",
+        "✓ Soft sounds when a round ends, with a volume control | Mjuka ljud när en omgång tar slut, med volymreglage",
+        "✓ A small timer in the top corner on every page | En liten timer i hörnet uppe till höger på varje sida",
+        "✓ The start screen can count down to a goal instead of a life | Startskärmen kan räkna ner till ett mål i stället för ett liv",
+        "✓ Habits get descriptions, and a right-click menu | Vanor får beskrivningar och en högerklicksmeny",
+        "✓ Faint guide lines in the week, month and year charts | Svaga stödlinjer i diagrammen för vecka, månad och år",
+        "✓ Ctrl+Z undoes adding or removing a tag or link | Ctrl+Z ångrar när du lägger till eller tar bort en tagg eller länk",
+        "✓ Deleting a note goes back to the one you had open before | När du raderar en anteckning går du tillbaka till den du hade öppen innan",
+      ],
+    },
 
     // ── Planned ──────────────────────────────────────────────
-    {
-      status: "planned",
-      version: "v0.5 · Phase 4 | v0.5 · Fas 4",
-      title: "Tables | Tabeller",
-      summary: "Tables that feel like Word. | Tabeller som känns som i Word.",
-      features: [
-        "Insert a table by size, Tab between cells | Infoga en tabell i vald storlek, hoppa mellan celler med Tab",
-        "Add or remove rows and columns | Lägg till eller ta bort rader och kolumner",
-      ],
-    },
-    {
-      status: "planned",
-      version: "v0.5 · Phase 5 | v0.5 · Fas 5",
-      title: "Math | Matematik",
-      summary: "Formulas and calculations, written like in Word. | Formler och uträkningar, skrivna som i Word.",
-      features: [
-        "Math with LaTeX, shown as finished formulas | Matematik med LaTeX, som visas som färdiga formler",
-        "Equations lined up on the = sign, like Word | Ekvationer uppställda efter likhetstecknet, som i Word",
-        "A Math button with common symbols and structures | En matteknapp med vanliga symboler och uppställningar",
-        "Shortcuts like \\alpha for α, right in normal text | Genvägar som \\alpha för α, direkt i vanlig text",
-      ],
-    },
     {
       status: "planned",
       version: "v0.6 · Phase 1 | v0.6 · Fas 1",
@@ -220,6 +274,7 @@ window.BARYCENTER = {
       features: [
         "Templates folder and Ctrl+Shift+N | Mallmapp och Ctrl+Shift+N",
         "Starter templates: book, movie, meeting, lecture | Färdiga mallar: bok, film, möte, föreläsning",
+        "The daily check-in becomes a template too | Den dagliga incheckningen blir också en mall",
       ],
     },
     {
@@ -256,31 +311,57 @@ window.BARYCENTER = {
         "Colours that show how good a value is | Färger som visar hur bra ett värde är",
       ],
     },
-
-    // ── After 0.6 ──
     {
       status: "planned",
-      version: "After 0.6 · Galaxy | Efter 0.6 · Galax",
+      version: "v0.6 · Phase 5 | v0.6 · Fas 5",
+      title: "Tabs | Flikar",
+      summary: "Several notes open at once. | Flera anteckningar öppna samtidigt.",
+      features: [
+        "Open notes as tabs along the top | Öppna anteckningar som flikar längst upp",
+        "An outline of the note's headings, to jump around | En översikt över anteckningens rubriker, för att hoppa runt",
+      ],
+    },
+    {
+      status: "planned",
+      version: "Between 0.6 and 0.7 · New look | Mellan 0.6 och 0.7 · Nytt utseende",
+      title: "The glass look | Glasutseendet",
+      summary: "The whole app restyled, like this website. | Hela appen får ny stil, som den här webbplatsen.",
+      features: [
+        "Frosted glass panels over a picture you pick | Frostade glaspaneler över en bild du väljer",
+        "Notes, Habits, Time and Graph at the top of the sidebar | Anteckningar, Vanor, Tid och Graf högst upp i sidofältet",
+        "New fonts and gentle, gliding motion | Nya typsnitt och mjuka, glidande rörelser",
+        "The note stays on a calm sheet, so the text stays sharp | Anteckningen ligger kvar på ett lugnt blad, så texten förblir skarp",
+      ],
+    },
+    {
+      status: "planned",
+      version: "v0.7 | v0.7",
+      title: "Spreadsheets | Kalkylblad",
+      summary: "A mini Excel inside your notes, with Notion-style views. | Ett litet Excel i dina anteckningar, med vyer som i Notion.",
+      features: [
+        "A big spreadsheet window with Excel keys and Alt key tips | Ett stort kalkylbladsfönster med Excels tangenter och Alt-tangenttips",
+        "Formulas like SUM, AVERAGE and COUNT that update by themselves | Formler som SUMMA, MEDEL och ANTAL som räknar om sig själva",
+        "Several sheets, a formula bar and fill by dragging a corner | Flera blad, ett formelfält och fyll i genom att dra i ett hörn",
+        "Column types: text, number, date, dropdown, checkbox, note link | Kolumntyper: text, tal, datum, rullgardinslista, kryssruta, anteckningslänk",
+        "Filters, sorting, hidden columns and saved views | Filter, sortering, dolda kolumner och sparade vyer",
+        "Read-only in the note: look and click links | Skrivskyddat i anteckningen: titta och klicka på länkar",
+      ],
+    },
+
+    // ── After 0.7 ──
+    {
+      status: "planned",
+      version: "After 0.7 · Galaxy | Efter 0.7 · Galax",
       title: "The graph | Grafen",
       summary: "Linked notes form a galaxy you can fly through. | Länkade anteckningar bildar en galax som du kan flyga igenom.",
       features: [
         "2D map of how notes connect | 2D-karta över hur anteckningarna hänger ihop",
-        "3D “planet” view switch | Växla till en 3D-vy med ”planeter”",
+        "3D view where main tags are planets and notes are stars | 3D-vy där huvudtaggar är planeter och anteckningar är stjärnor",
       ],
     },
     {
       status: "planned",
-      version: "After 0.6 · Research | Efter 0.6 · Forskning",
-      title: "Citations | Källhänvisningar",
-      summary: "References that fill themselves in. | Referenser som fyller i sig själva.",
-      features: [
-        "Paste a DOI, ISBN or link to make a reference | Klistra in en DOI, ett ISBN eller en länk för att skapa en referens",
-        "APA, Harvard or Vancouver styles | Referensstilarna APA, Harvard eller Vancouver",
-      ],
-    },
-    {
-      status: "planned",
-      version: "After 0.6 · Canvas | Efter 0.6 · Arbetsyta",
+      version: "After 0.7 · Canvas | Efter 0.7 · Arbetsyta",
       title: "Canvas | Arbetsyta",
       summary: "An endless board for note cards and images. | En oändlig tavla för anteckningskort och bilder.",
       features: [
@@ -290,23 +371,36 @@ window.BARYCENTER = {
     },
     {
       status: "planned",
-      version: "After 0.6 · Home | Efter 0.6 · Hem",
+      version: "After 0.7 · Home | Efter 0.7 · Hem",
       title: "Home screen | Startskärm",
       summary: "The center everything orbits. | Mittpunkten som allt kretsar kring.",
       features: [
         "Calendar and mail at a glance | Kalender och mejl på ett ögonkast",
         "Goals with progress bars | Mål med förloppsstaplar",
-        "A gentle time-left reminder | En mild påminnelse om hur mycket tid som är kvar",
+        "Today's habits and tracked time | Dagens vanor och registrerad tid",
       ],
     },
     {
       status: "planned",
-      version: "After 0.6 · Agents | Efter 0.6 · Agenter",
+      version: "After 0.7 · Agents | Efter 0.7 · Agenter",
       title: "AI helpers | AI-assistenter",
-      summary: "Assistants that help plan the day. | Assistenter som hjälper till att planera dagen.",
+      summary: "Helpers that suggest, and you decide. | Assistenter som föreslår, och du bestämmer.",
       features: [
         "A check-in coach | En coach för incheckningen",
+        "A morning brief and a plan for the day | En morgonöversikt och en plan för dagen",
+        "A weekly review of time, habits, mood and sleep | En veckogenomgång av tid, vanor, humör och sömn",
+        "A Learn page with an AI study coach | En studiesida med en AI-studiecoach",
         "Search by meaning, run on your own PC | Sökning efter betydelse, som körs på din egen dator",
+      ],
+    },
+    {
+      status: "planned",
+      version: "Later · Phone | Senare · Mobil",
+      title: "An Android app | En Android-app",
+      summary: "Notes and habits in your pocket, synced with the PC. | Anteckningar och vanor i fickan, synkade med datorn.",
+      features: [
+        "Read your notes on the phone | Läs dina anteckningar i mobilen",
+        "Tick habits and log time on the go | Bocka av vanor och registrera tid när du är ute",
       ],
     },
   ],

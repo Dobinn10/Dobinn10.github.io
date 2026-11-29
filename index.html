@@ -2,265 +2,334 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barycenter</title>
-<meta name="description" content="Barycenter is a personal notes app for Windows, being built in the open. Here's what's done and what's next.">
-<meta name="theme-color" content="#f3e6d1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Barycenter is a personal notes app for Windows. Here's what's done and what's next.">
+<meta name="theme-color" content="#080a18">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@200;300;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
+  /* Desert night under glass: a warm galaxy turns around the Ringed B, and every panel
+     is frosted glass over it, as a first taste of the app's coming glass look. */
   :root {
-    /* Sandstone: warm cream sand, terracotta and deep rust */
-    --bg: #f3e6d1;
-    --panel: rgba(255, 250, 242, 0.66);
-    --panel-border: rgba(122, 42, 23, 0.13);
-    --text: #3b1c10;
-    --muted: #7a5643;
-    --faint: #a5866f;
-    --done: #6e8b4f;
-    --progress: #d0662f;
-    --planned: #a7826a;
-    --glow: #b9542a;
+    color-scheme: dark;
+    --sky: #080a18;          /* night behind everything */
+    --ink: #eee9f5;          /* main text */
+    --soft: #b5aec8;         /* second text */
+    --faint: #7f7898;        /* hints, counts */
+    --gold: #f2c27e;         /* warm light from the galaxy core */
+    --done: #9fd6b5;
+    --now: #f2c27e;
+    --next: #b9b3ee;
+    --glass: rgba(26, 22, 48, 0.40);
+    --glass-strong: rgba(30, 26, 54, 0.62);
+    --glass-line: rgba(255, 255, 255, 0.12);
+    --glass-hi: rgba(255, 255, 255, 0.20);
+    --sheet: rgba(15, 13, 28, 0.88);
+    --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --ui: Geist, "Segoe UI", system-ui, -apple-system, sans-serif;
+    --blur: blur(20px) saturate(1.5);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--sky);
+    color: var(--ink);
+    font: 16px/1.6 var(--ui);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  }
 
   /* ── Sky (fixed canvas behind everything) ───────────────── */
-  #sky {
-    position: fixed; inset: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    display: block;
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+
+  .gutter {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  .veil {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 120%, rgba(243,230,209,0) 0%, rgba(243,230,209,0.2) 60%);
-    opacity: 0; transition: opacity .2s linear;
-  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
 
   /* ── Hero ───────────────────────────────────────────────── */
   .hero {
     position: relative; z-index: 2;
-    height: 100vh; height: 100svh;
+    min-height: min(92svh, 860px);
     display: grid; place-items: center;
     text-align: center;
-    padding: 0 16px;
+    padding-block: 72px 96px;
   }
-  .hero-inner { will-change: transform, opacity; }
+  .hero-inner { display: grid; justify-items: center; will-change: transform, opacity; }
+  .orb {
+    width: clamp(132px, 17vw, 184px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 28%, rgba(255, 249, 238, 0.82), rgba(250, 222, 186, 0.5) 72%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -10px 30px rgba(200, 120, 70, 0.18),
+                0 0 90px rgba(255, 196, 130, 0.35), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .orb img { width: 74%; height: auto; display: block; }
   .hero h1 {
-    margin: 0;
-    font-family: Sora, Inter, sans-serif;
-    font-weight: 200;
-    font-size: clamp(2.6rem, 10vw, 7rem);
-    letter-spacing: 0.18em;
-    margin-right: -0.18em; /* balance the letter-spacing */
-    text-transform: uppercase;
-    background: linear-gradient(180deg, #a2401f 0%, #6a2414 100%);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    font-weight: 300;
-    animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both;
+    margin: 1.2rem 0 0;
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(3.6rem, 13vw, 9.5rem);
+    line-height: .92; letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #fff9ee 20%, #e9ddc8 60%, #c9b9e6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: rise 1.6s .12s cubic-bezier(.2,.7,.2,1) both;
   }
-  .hero .logo {
-    display: block; margin: 0 auto 1.4rem;
-    width: clamp(110px, 15vw, 180px); height: auto;
-    filter: drop-shadow(0 10px 24px rgba(122, 42, 23, 0.18));
-    animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both;
+  .hero .tagline {
+    margin: .9rem 0 0;
+    font-size: clamp(1.02rem, 2.2vw, 1.2rem); font-weight: 300;
+    color: var(--soft);
+    animation: rise 1.6s .3s cubic-bezier(.2,.7,.2,1) both;
   }
-  .hero p {
-    margin: 1.1rem 0 0;
-    font-family: Sora, sans-serif;
-    font-weight: 300;
-    font-size: clamp(1rem, 2.4vw, 1.25rem);
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    animation: rise 1.6s .35s cubic-bezier(.2,.7,.2,1) both;
+  .status {
+    display: inline-flex; flex-wrap: wrap; justify-content: center;
+    margin-top: 1.6rem; padding: 4px; gap: 4px;
+    border-radius: 999px;
+    font-size: .86rem;
+    animation: fade 1.6s .8s both;
   }
-  .hero .version {
-    display: inline-flex; align-items: center; gap: 8px;
-    margin-top: 1.4rem; padding: 6px 14px;
-    font-size: .8rem; letter-spacing: .06em; color: var(--muted);
-    background: rgba(255, 250, 242, 0.55);
-    border: 1px solid var(--panel-border); border-radius: 999px;
-    animation: fade 1.6s .9s both;
-  }
-  .hero .version:empty { display: none; }
-  .hero .version::before {
-    content: ""; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--progress); box-shadow: 0 0 8px var(--progress);
-  }
+  .status span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; }
+  .status .now { background: rgba(255, 255, 255, 0.10); color: var(--ink); }
+  .status .test { color: var(--soft); }
+  .status .now::before, .status .test::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .status .now::before { background: var(--done); box-shadow: 0 0 10px var(--done); }
+  .status .test::before { border: 1.5px solid var(--now); animation: pulse 2.4s ease-in-out infinite; }
+  .status:has(.test[hidden]) { padding: 0; }
   .scroll-hint {
-    position: absolute; left: 50%; bottom: 32px;
-    transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
     display: flex; flex-direction: column; align-items: center; gap: 10px;
-    color: var(--faint); text-decoration: none;
-    font-size: .75rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--faint); text-decoration: none; font-size: .8rem; letter-spacing: .08em;
     animation: fade 2s 1.2s both;
   }
-  .scroll-hint span.line {
-    width: 1px; height: 46px;
+  .scroll-hint .line {
+    width: 1px; height: 40px; transform-origin: top;
     background: linear-gradient(var(--faint), transparent);
     animation: drip 2.4s ease-in-out infinite;
-    transform-origin: top;
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+  @keyframes fade { from { opacity: 0; } }
   @keyframes drip { 0% { transform: scaleY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* ── Sections ───────────────────────────────────────────── */
+  .band { position: relative; z-index: 2; padding-block: 8vh; }
+  h2 {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(2.3rem, 5.4vw, 3.6rem);
+    line-height: 1.04; letter-spacing: -0.01em;
+    margin: 0 0 1rem; text-wrap: balance;
+  }
+  .lede { color: var(--soft); max-width: 62ch; margin: 0; }
+
+  /* ── A first look: the drawing of the glass app ─────────── */
+  .look { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .look .feats { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 12px; }
+  .feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--ink); font-size: .95rem; }
+  .feats li svg { width: 18px; height: 18px; margin-top: 3px; color: var(--gold); }
+  .look .hint { margin: 1.4rem 0 0; color: var(--faint); font-size: .86rem; }
+
+  .mock {
+    container-type: inline-size;
+    position: relative; border-radius: 22px; overflow: hidden;
+    aspect-ratio: 16 / 10.4; max-width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 6px rgba(255, 255, 255, 0.03);
+  }
+  .mock > svg.dusk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .m {
+    position: absolute; inset: 0;
+    display: grid; grid-template-columns: 27% minmax(0, 1fr); gap: 1.4cqw; padding: 1.4cqw;
+    font-size: 1.72cqw; line-height: 1.45; color: #f1ecf8;
+  }
+  .mg {
+    background: rgba(30, 20, 50, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1.4em 2.4em -1.6em rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    border-radius: 1.3em;
+  }
+  .m-side { display: flex; flex-direction: column; gap: .8em; padding: .8em; min-width: 0; }
+  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: .25em; padding: .25em; border-radius: 1em; background: rgba(255, 255, 255, 0.07); position: relative; }
+  .pages button {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0;
+    padding: .45em .3em .35em; border: 0; border-radius: .8em; background: transparent;
+    font-size: .86em; line-height: 1.2; color: rgba(241, 236, 248, 0.72); cursor: pointer;
+    transition: color .25s;
+  }
+  .pages button svg { width: 1.3em; height: 1.3em; flex: none; }
+  .pages button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pages button[aria-pressed="true"] { color: #fff; }
+  .pages button:hover { color: #fff; }
+  .pages .ind {
+    position: absolute; z-index: 0; border-radius: .8em;
+    background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 .3em .8em -.4em rgba(0, 0, 0, .5);
+    transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), width .45s, height .45s;
+  }
+  .m-search { display: flex; justify-content: space-between; padding: .4em .8em; border-radius: 99em; background: rgba(255, 255, 255, 0.08); color: rgba(241, 236, 248, 0.6); }
+  .m-search kbd { font: inherit; opacity: .7; }
+  .tags { display: grid; gap: .1em; }
+  .tags div { display: grid; grid-template-columns: .7em 1fr auto; align-items: center; gap: .55em; padding: .28em .55em; border-radius: .7em; color: rgba(241, 236, 248, 0.86); }
+  .tags div.sub { padding-left: 1.6em; }
+  .tags div.cur { background: rgba(255, 255, 255, 0.14); color: #fff; }
+  .tags i { width: .62em; height: .62em; border-radius: 50%; background: var(--c); box-shadow: 0 0 .5em var(--c); }
+  .tags b { font-weight: 400; color: rgba(241, 236, 248, 0.5); font-variant-numeric: tabular-nums; }
+  .m-foot { margin-top: auto; display: flex; gap: .5em; color: rgba(241, 236, 248, 0.6); }
+  .m-foot span { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.07); }
+  .m-foot svg { width: 1em; height: 1em; }
+
+  .m-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.4cqw; min-width: 0; min-height: 0; }
+  .ribbon { display: flex; align-items: center; gap: .4em; padding: .45em .5em; border-radius: 99em; }
+  .ribbon .t { padding: .2em .75em; border-radius: 99em; color: rgba(241, 236, 248, 0.7); }
+  .ribbon .t.on { background: rgba(255, 255, 255, 0.16); color: #fff; }
+  .ribbon .sep { width: 1px; height: 1.2em; background: rgba(255, 255, 255, 0.16); margin: 0 .3em; }
+  .ribbon .ic { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; color: rgba(241, 236, 248, 0.82); font-family: var(--display); font-size: 1.05em; }
+  .ribbon .ic.u { text-decoration: underline; text-underline-offset: .15em; }
+  .ribbon .ic svg { width: 1em; height: 1em; }
+  .timer { margin-left: auto; display: flex; align-items: center; gap: .45em; padding: .22em .75em; border-radius: 99em; background: rgba(255, 255, 255, 0.1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .timer::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #f0a36b; box-shadow: 0 0 .6em #f0a36b; animation: pulse 2s ease-in-out infinite; }
+
+  .view { min-height: 0; animation: glide .45s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes glide { from { opacity: 0; transform: translateY(.8em); } }
+  .sheet {
+    height: 100%; overflow: hidden;
+    background: var(--sheet); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.3em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    padding: 1.6em 2.4em;
+  }
+  .sheet h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 2.2em; line-height: 1.1; color: #fff7ea; }
+  .chips { display: flex; gap: .4em; margin: .7em 0 1em; }
+  .chips span { padding: .1em .65em; border-radius: 99em; background: rgba(159, 214, 181, 0.14); color: #bfe6cd; font-size: .9em; }
+  .chips span + span { background: rgba(185, 179, 238, 0.16); color: #d3cff6; }
+  .sheet p { margin: 0 0 .8em; color: rgba(238, 233, 245, 0.86); max-width: 52ch; }
+  .eq { margin: .2em 0 .9em; text-align: center; font-family: var(--display); font-style: italic; font-size: 1.5em; color: #ffe6bf; }
+  .eq sub { font-size: .6em; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35em; color: rgba(238, 233, 245, 0.86); }
+  .checks li { display: flex; align-items: center; gap: .6em; }
+  .checks li::before { content: ""; width: .95em; height: .95em; border-radius: .3em; border: 1.5px solid rgba(255, 255, 255, 0.35); flex: none; }
+  .checks li.y { color: rgba(238, 233, 245, 0.5); text-decoration: line-through; }
+  .checks li.y::before { background: #9fd6b5 no-repeat center / 70% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23142019' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E"); border-color: #9fd6b5; }
+
+  .panel { height: 100%; padding: 1.2em 1.4em; display: flex; flex-direction: column; gap: .9em; }
+  .panel h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7em; line-height: 1.1; }
+  .week { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 1.9em) 3.2em; align-items: center; gap: .45em .35em; }
+  .week .d { text-align: center; color: rgba(241, 236, 248, 0.55); font-size: .85em; }
+  .week .d.today { color: var(--gold); }
+  .week .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .week .c { width: 1.5em; height: 1.5em; border-radius: 50%; justify-self: center; border: 1.5px solid rgba(255, 255, 255, 0.22); }
+  .week .c.y { background: var(--c); border-color: var(--c); box-shadow: 0 0 .7em color-mix(in srgb, var(--c) 60%, transparent); }
+  .week .tot { text-align: right; color: rgba(241, 236, 248, 0.7); font-variant-numeric: tabular-nums; font-size: .9em; }
+  .big { font-family: var(--display); font-size: 3.6em; line-height: 1; font-variant-numeric: tabular-nums; color: #fff7ea; }
+  .big small { display: block; font-family: var(--ui); font-size: .26em; color: rgba(241, 236, 248, 0.65); margin-top: .3em; }
+  .day { position: relative; height: 2.4em; border-radius: .8em; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+  .day i { position: absolute; top: .35em; bottom: .35em; border-radius: .5em; background: var(--c); opacity: .9; }
+  .hours { display: flex; justify-content: space-between; color: rgba(241, 236, 248, 0.5); font-size: .8em; font-variant-numeric: tabular-nums; margin-top: -.5em; }
+  .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
+  .totals div { padding: .55em .7em; border-radius: .9em; background: rgba(255, 255, 255, 0.07); }
+  .totals div span { display: flex; align-items: center; gap: .4em; color: rgba(241, 236, 248, 0.7); font-size: .9em; }
+  .totals div span::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--c); }
+  .totals div b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .space { position: relative; height: 100%; border-radius: 1.3em; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #241c46 0%, #0c0b1d 70%); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .space svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .space .cap { position: absolute; left: 1em; bottom: .9em; padding: .3em .8em; border-radius: 99em; font-size: .9em; color: rgba(241, 236, 248, 0.85); background: rgba(14, 12, 30, 0.5); border: 1px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .twinkle { animation: pulse 3s ease-in-out infinite; }
+
+  @container (max-width: 560px) {
+    .m { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); font-size: 2.9cqw; gap: 2cqw; padding: 2cqw; }
+    .m-side { padding: .5em; }
+    .pages { grid-template-columns: repeat(4, 1fr); }
+    .m-search, .tags, .m-foot, .ribbon .t:not(.on), .ribbon .sep, .ribbon .ic { display: none; }
+    .sheet { padding: 1.2em 1.4em; }
+  }
+  @media (max-width: 640px) { .mock { aspect-ratio: 4 / 5; } }
 
   /* ── Board ──────────────────────────────────────────────── */
-  main {
-    position: relative; z-index: 2;
-    padding: 12vh 16px 10vh;
-    background: linear-gradient(180deg, rgba(243,230,209,0) 0%, rgba(246,236,220,.25) 14vh, rgba(246,236,220,.3) 100%);
-  }
-  .wrap { max-width: 1180px; margin: 0 auto; }
-  .eyebrow {
-    font-size: .75rem; letter-spacing: .28em; text-transform: uppercase;
-    color: var(--glow); margin: 0 0 .8rem;
-  }
-  h2 {
-    font-family: Sora, sans-serif; font-weight: 300;
-    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
-    line-height: 1.15; margin: 0 0 1rem; letter-spacing: -0.01em;
-  }
-  .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; }
+  .board-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end; margin-bottom: 2.6rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); border-radius: 20px; overflow: hidden; }
+  .stat { padding: 16px 24px; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--glass-line); }
+  .stat .k { font-size: .8rem; color: var(--soft); white-space: nowrap; }
+  .stat .v { font-family: var(--display); font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .v small { font-family: var(--ui); font-size: .85rem; color: var(--faint); }
+  .meter { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); margin-top: 8px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #e58e62, var(--gold), #fff1d6); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
 
-  .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 14px; margin-bottom: 2.75rem;
-  }
-  .stat {
-    background: var(--panel); border: 1px solid var(--panel-border);
-    border-radius: 16px; padding: 18px 20px;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .stat .k { font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
-  .stat .v { font-family: Sora, sans-serif; font-size: 1.9rem; font-weight: 300; margin-top: 4px; }
-  .stat .v small { font-size: .95rem; color: var(--muted); }
-  .meter { height: 6px; border-radius: 99px; background: rgba(122,42,23,.08); margin-top: 12px; overflow: hidden; }
-  .meter i {
-    display: block; height: 100%; width: 0;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #9c3b1f, #d0662f, #f2a66e);
-    box-shadow: 0 0 12px rgba(208, 102, 47, .35);
-    transition: width 1.6s cubic-bezier(.2,.7,.2,1);
-  }
-
-  .board {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
-    align-items: start;
-  }
-  .col h3 {
-    display: flex; align-items: center; gap: 10px;
-    font-family: Sora, sans-serif; font-weight: 500; font-size: 1rem;
-    letter-spacing: .06em; margin: 0 0 14px; padding: 0 4px;
-  }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .col h3 { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1rem; margin: 0 0 14px; padding: 0 6px; }
   .col h3 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
-  .col h3 .n { margin-left: auto; color: var(--faint); font-weight: 400; font-size: .85rem; }
+  .col h3 .n { margin-left: auto; color: var(--faint); font-weight: 400; font-size: .88rem; font-variant-numeric: tabular-nums; }
   .col[data-status="done"] { --c: var(--done); }
-  .col[data-status="in-progress"] { --c: var(--progress); }
-  .col[data-status="planned"] { --c: var(--planned); }
+  .col[data-status="in-progress"] { --c: var(--now); }
+  .col[data-status="planned"] { --c: var(--next); }
   .col[data-status="in-progress"] h3 .dot { animation: pulse 2.2s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 2px var(--c); opacity: .6; } }
+  .cards { display: grid; gap: 12px; }
 
-  .card {
-    position: relative;
-    background: var(--panel); border: 1px solid var(--panel-border);
-    border-radius: 16px; margin-bottom: 14px;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    overflow: hidden;
-    transition: border-color .25s, transform .25s, opacity .7s, translate .7s;
-  }
-  .card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
-    background: var(--c); opacity: .7;
-  }
-  .card:hover { border-color: rgba(122, 42, 23, .28); }
-  .card.hidden-in { opacity: 0; translate: 0 16px; }
-  .card summary {
-    list-style: none; cursor: pointer;
-    padding: 16px 18px 16px 20px;
-    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
-  }
+  .card { border-radius: 18px; overflow: hidden; transition: border-color .25s, background .25s; }
+  .card:hover { border-color: rgba(255, 255, 255, 0.2); }
+  .card[open] { background: var(--glass-strong); }
+  .card summary { list-style: none; cursor: pointer; padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; border-radius: 18px; }
   .card summary::-webkit-details-marker { display: none; }
-  .card .tag {
-    font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--c);
-  }
-  .card .title { font-family: Sora, sans-serif; font-weight: 500; font-size: 1.08rem; grid-column: 1; }
-  .card .sum { color: var(--muted); font-size: .9rem; grid-column: 1; }
-  .card .count {
-    grid-column: 2; grid-row: 1 / span 3; align-self: center;
-    font-size: .8rem; color: var(--muted); white-space: nowrap;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .card .chev { width: 14px; height: 14px; transition: transform .25s; opacity: .6; }
+  .card summary:focus-visible { outline-offset: -2px; }
+  .card .tag { font-size: .78rem; color: var(--c); }
+  .card .title { font-weight: 500; font-size: 1.06rem; grid-column: 1; line-height: 1.35; }
+  .card .sum { color: var(--soft); font-size: .9rem; grid-column: 1; }
+  .card .count { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: .82rem; color: var(--soft); white-space: nowrap; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .card .chev { width: 14px; height: 14px; transition: transform .3s; opacity: .6; }
   .card[open] .chev { transform: rotate(180deg); }
-  .card .bar { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: rgba(122,42,23,.07); margin-top: 10px; overflow: hidden; }
+  .card .bar { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); margin-top: 10px; overflow: hidden; }
   .card .bar i { display: block; height: 100%; background: var(--c); border-radius: inherit; }
-  .card ul { list-style: none; margin: 0; padding: 0 18px 16px 20px; }
-  .card li {
-    display: grid; grid-template-columns: 18px 1fr; gap: 8px;
-    font-size: .9rem; padding: 5px 0; color: var(--text);
-    border-top: 1px solid rgba(122,42,23,.07);
-  }
-  .card li:first-child { border-top: 0; }
-  .card li.todo { color: var(--muted); }
+  .card ul { list-style: none; margin: 0; padding: 0 18px 14px; }
+  .card li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: .9rem; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .card li.todo { color: var(--soft); }
   .card li svg { width: 14px; height: 14px; margin-top: 4px; }
   .card li.ok svg { color: var(--done); }
   .card li.todo svg { color: var(--faint); }
-  .col .empty {
-    margin: 0; padding: 18px 20px; font-size: .9rem; color: var(--muted);
-    border: 1px dashed var(--panel-border); border-radius: 16px;
-    background: rgba(255, 250, 242, 0.35);
-  }
+  .col .empty { margin: 0; padding: 18px 20px; font-size: .9rem; color: var(--soft); border: 1px dashed var(--glass-line); border-radius: 18px; }
 
-  footer {
-    position: relative; z-index: 2;
-    text-align: center; color: var(--faint); font-size: .82rem;
-    padding: 0 16px 48px; background: rgba(246,236,220,.3);
-  }
-  footer .orbit { display: inline-block; width: 26px; height: 26px; vertical-align: -8px; margin-right: 6px; }
+  footer { position: relative; z-index: 2; text-align: center; color: var(--faint); font-size: .85rem; padding-block: 2vh 48px; }
+  footer .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; vertical-align: -10px; margin-right: 8px; background: rgba(250, 238, 220, 0.8); }
+  footer .mark img { width: 22px; height: 22px; }
 
   /* ── Language switch ────────────────────────────────────── */
   .lang {
-    position: fixed; top: 16px; right: 16px; z-index: 10;
-    display: flex; padding: 4px; gap: 2px;
-    background: rgba(255, 250, 242, 0.72);
-    border: 1px solid var(--panel-border);
-    border-radius: 999px;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: fixed; z-index: 10;
+    top: calc(14px + env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; padding: 4px; gap: 2px; border-radius: 999px;
     animation: fade 1.5s .8s both;
   }
-  .lang button {
-    font: 500 .85rem/1 Inter, system-ui, sans-serif;
-    color: var(--muted); background: transparent;
-    border: 0; border-radius: 999px;
-    padding: 9px 14px; cursor: pointer;
-    transition: background .25s, color .25s;
-  }
-  .lang button:hover { color: var(--text); }
-  .lang button[aria-pressed="true"] {
-    color: #fff8ef; background: linear-gradient(180deg, #d0662f, #9c3b1f);
-    box-shadow: 0 4px 14px rgba(156, 59, 31, .3);
-  }
-  .lang button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-  [data-i18n] { transition: opacity .25s; }
+  .lang button { font-size: .85rem; font-weight: 500; color: var(--soft); background: transparent; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; transition: background .25s, color .25s; }
+  .lang button:hover { color: var(--ink); }
+  .lang button[aria-pressed="true"] { color: #1d1408; background: linear-gradient(180deg, #fbe0b4, var(--gold)); box-shadow: 0 4px 14px rgba(242, 194, 126, 0.3); }
+  [data-i18n], .board, .stats { transition: opacity .25s; }
   body.switching [data-i18n], body.switching .board, body.switching .stats { opacity: 0; }
-  .board, .stats { transition: opacity .25s; }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
+    .look { grid-template-columns: 1fr; }
     .board { grid-template-columns: 1fr; }
+    .board-head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--glass-line); }
+    .stat { padding: 12px 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -270,40 +339,144 @@
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <div class="veil" id="veil"></div>
 
-  <div class="lang" role="group" aria-label="Language / Språk">
+  <div class="lang glass" role="group" aria-label="Language / Språk">
     <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
     <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
   </div>
 
-  <header class="hero">
+  <header class="hero gutter">
     <div class="hero-inner" id="heroInner">
-      <img class="logo" src="logo.svg" alt="" width="150" height="150">
+      <div class="orb" id="orb"><img src="logo.svg" alt="" width="130" height="130"></div>
       <h1>Barycenter</h1>
-      <p data-i18n="tagline">The center everything orbits.</p>
-      <span class="version" id="heroVersion"></span>
+      <p class="tagline" data-i18n="tagline">The center everything orbits.</p>
+      <p class="status glass"><span class="now" id="nowOn"></span><span class="test" id="testing" hidden></span></p>
     </div>
-    <a class="scroll-hint" href="#progress" data-i18n-aria="scrollLabel" aria-label="Scroll to the progress board">
-      <span data-i18n="scrollHint">Progress</span>
+    <a class="scroll-hint" href="#look" data-i18n-aria="scrollLabel" aria-label="Scroll down">
+      <span data-i18n="scrollHint">A first look</span>
       <span class="line"></span>
     </a>
   </header>
 
-  <main id="progress">
-    <div class="wrap">
-      <p class="eyebrow" data-i18n="eyebrow">Mission log</p>
-      <h2 data-i18n="heading">What's built, and what's next</h2>
-      <p class="lede" data-i18n="lede">Barycenter is a notes app for Windows where every note is a plain markdown file in a folder you choose. Notes are grouped with tags and connected with links, and over time they form a galaxy. It's being built in the open, one version at a time.</p>
+  <section class="band gutter" id="look">
+    <div class="wrap look">
+      <div>
+        <h2 data-i18n="lookHeading">A first look at the new style</h2>
+        <p class="lede" data-i18n="lookLede">After 0.6, the whole app gets a new coat of frosted glass. This website already wears it, and the drawing shows how Barycenter itself could look. It's a sketch, so the finished app may differ.</p>
+        <ul class="feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg><span data-i18n="look1">Glass panels over a picture you pick: dunes at dusk, soft light, mountains or the galaxy</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span data-i18n="look2">Notes, Habits, Time and Graph switch at the top of the sidebar</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg><span data-i18n="look3">Your note stays on a calm, nearly solid sheet, so the text stays sharp</span></li>
+        </ul>
+        <p class="hint" data-i18n="lookHint">Try the four buttons at the top of the drawing.</p>
+      </div>
 
-      <div class="stats" id="stats"></div>
+      <div class="mock" id="mock" role="group" aria-label="Drawing of Barycenter in the glass style" data-i18n-aria="mockLabel">
+        <svg class="dusk" viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#15123a"/><stop offset=".42" stop-color="#3d2b62"/>
+              <stop offset=".66" stop-color="#9a5a72"/><stop offset=".8" stop-color="#e59a74"/><stop offset="1" stop-color="#f7c98e"/>
+            </linearGradient>
+            <radialGradient id="duskSun"><stop offset="0" stop-color="#fff0c8"/><stop offset=".25" stop-color="#ffd59a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="160" height="104" fill="url(#duskSky)"/>
+          <g id="duskStars" fill="#fff"></g>
+          <circle cx="114" cy="74" r="22" fill="url(#duskSun)"/>
+          <path d="M0 74 C24 64 50 66 78 75 S128 72 160 64 V104 H0Z" fill="#5a3352"/>
+          <path d="M0 85 C26 77 58 79 94 88 S140 82 160 80 V104 H0Z" fill="#331c38"/>
+          <path d="M0 96 C40 89 92 91 160 97 V104 H0Z" fill="#1a0e22"/>
+        </svg>
+        <div class="m">
+          <aside class="m-side mg">
+            <div class="pages" id="pages">
+              <span class="ind" id="pagesInd"></span>
+              <button type="button" data-view="notes" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg><span data-i18n="mNotes">Notes</span></button>
+              <button type="button" data-view="habits" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.6L16 9.5"/></svg><span data-i18n="mHabits">Habits</span></button>
+              <button type="button" data-view="time" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="mTime">Time</span></button>
+              <button type="button" data-view="graph" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/></svg><span data-i18n="mGraph">Graph</span></button>
+            </div>
+            <div class="m-search"><span data-i18n="mSearch">Search</span><kbd>Ctrl+P</kbd></div>
+            <div class="tags">
+              <div style="--c:#c9c2dc"><i></i><span data-i18n="mInbox">Inbox</span><b>4</b></div>
+              <div style="--c:#8fb8ff"><i></i><span data-i18n="mSchool">School</span><b>23</b></div>
+              <div class="sub cur" style="--c:#b3cbff"><i></i><span data-i18n="mPhysics">Physics</span><b>9</b></div>
+              <div style="--c:#9fd6b5"><i></i><span data-i18n="mReading">Reading</span><b>12</b></div>
+              <div style="--c:#f2c27e"><i></i><span data-i18n="mIdeas">Ideas</span><b>7</b></div>
+              <div style="--c:#e69a86"><i></i><span>Barycenter</span><b>15</b></div>
+            </div>
+            <div class="m-foot">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>
+            </div>
+          </aside>
+
+          <div class="m-main">
+            <div class="ribbon mg">
+              <span class="t on" data-i18n="mHome">Home</span><span class="t" data-i18n="mInsert">Insert</span><span class="t" data-i18n="mView">View</span>
+              <span class="sep"></span>
+              <span class="ic"><b>B</b></span><span class="ic"><i>I</i></span><span class="ic u">U</span>
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+              <span class="timer"><span data-i18n="mDeep">Deep work</span> <span class="clock" data-short="1">0:42</span></span>
+            </div>
+
+            <div class="view" data-for="notes">
+              <article class="sheet">
+                <h3 data-i18n="nTitle">Orbits and the barycenter</h3>
+                <div class="chips"><span>+school/physics</span><span data-i18n="nLink">@Kepler's laws</span></div>
+                <p data-i18n="nP1">Two bodies never circle each other's centres. Both circle a shared point between them, the barycenter. For the Earth and the Moon it lies about 4,700 km from the Earth's centre, still inside the Earth.</p>
+                <p class="eq">r<sub>1</sub> = a · m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>)</p>
+                <p data-i18n="nP2">The heavier the body, the closer the barycenter sits to it.</p>
+                <ul class="checks"><li class="y" data-i18n="nT1">Read chapter 4</li><li data-i18n="nT2">Work through problem 4.12</li></ul>
+              </article>
+            </div>
+
+            <div class="view mg panel" data-for="habits" hidden>
+              <h4 data-i18n="hTitle">This week</h4>
+              <div class="week" id="week"></div>
+            </div>
+
+            <div class="view mg panel" data-for="time" hidden>
+              <div class="big"><span class="clock">0:42:17</span><small data-i18n="tRunning">Deep work, running</small></div>
+              <div class="day">
+                <i style="--c:#8fb8ff;left:4%;width:21%"></i>
+                <i style="--c:#f2c27e;left:28%;width:18%"></i>
+                <i style="--c:#9fd6b5;left:52%;width:9%"></i>
+                <i style="--c:#f2c27e;left:66%;width:8%"></i>
+              </div>
+              <div class="hours"><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span></div>
+              <div class="totals">
+                <div style="--c:#f2c27e"><span data-i18n="mDeep">Deep work</span><b>2 h 40 min</b></div>
+                <div style="--c:#8fb8ff"><span data-i18n="mSchool">School</span><b>2 h 30 min</b></div>
+                <div style="--c:#9fd6b5"><span data-i18n="tTraining">Training</span><b>1 h 05 min</b></div>
+              </div>
+            </div>
+
+            <div class="view space" data-for="graph" hidden>
+              <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" id="graphSvg" aria-hidden="true"></svg>
+              <span class="cap" data-i18n="gCap">Main tags are planets, notes are stars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="band gutter" id="progress">
+    <div class="wrap">
+      <div class="board-head">
+        <div>
+          <h2 data-i18n="heading">What's built, and what's next</h2>
+          <p class="lede" data-i18n="lede">Barycenter is a personal notes app for Windows.</p>
+        </div>
+        <div class="stats glass" id="stats"></div>
+      </div>
       <div class="board" id="board"></div>
     </div>
   </main>
 
-  <footer>
-    <img class="orbit" src="logo.svg" alt="">
-    Barycenter · <span id="updated"></span>
+  <footer class="gutter">
+    <span class="mark"><img src="logo.svg" alt=""></span>Barycenter. <span id="updated"></span>
   </footer>
 
   <script src="progress.js"></script>
@@ -317,29 +490,61 @@
     var UI = {
       en: {
         tagline: "The center everything orbits.",
-        nowOn: "Currently on version",
-        scrollHint: "Progress",
-        scrollLabel: "Scroll to the progress board",
-        eyebrow: "Mission log",
+        nowOn: "On version", testing: "is being tested",
+        scrollHint: "A first look", scrollLabel: "Scroll down to a first look at the new style",
+        lookHeading: "A first look at the new style",
+        lookLede: "After 0.6, the whole app gets a new coat of frosted glass. This website already wears it, and the drawing shows how Barycenter itself could look. It's a sketch, so the finished app may differ.",
+        look1: "Glass panels over a picture you pick: dunes at dusk, soft light, mountains or the galaxy",
+        look2: "Notes, Habits, Time and Graph switch at the top of the sidebar",
+        look3: "Your note stays on a calm, nearly solid sheet, so the text stays sharp",
+        lookHint: "Try the four buttons at the top of the drawing.",
+        mockLabel: "Drawing of Barycenter in the glass style",
+        mNotes: "Notes", mHabits: "Habits", mTime: "Time", mGraph: "Graph", mSearch: "Search",
+        mInbox: "Inbox", mSchool: "School", mPhysics: "Physics", mReading: "Reading", mIdeas: "Ideas",
+        mHome: "Home", mInsert: "Insert", mView: "View", mDeep: "Deep work",
+        nTitle: "Orbits and the barycenter",
+        nP1: "Two bodies never circle each other's centres. Both circle a shared point between them, the barycenter. For the Earth and the Moon it lies about 4,700 km from the Earth's centre, still inside the Earth.",
+        nP2: "The heavier the body, the closer the barycenter sits to it.",
+        nLink: "@Kepler's laws", nT1: "Read chapter 4", nT2: "Work through problem 4.12",
+        hTitle: "This week", days: ["M", "T", "W", "T", "F", "S", "S"],
+        habits: ["Read 30 min", "Training", "Anki", "Morning routine"],
+        tRunning: "Deep work, running", tTraining: "Training",
+        gCap: "Main tags are planets, notes are stars",
         heading: "What's built, and what's next",
-        lede: "Barycenter is a notes app for Windows where every note is a plain markdown file in a folder you choose. Notes are grouped with tags and connected with links, and over time they form a galaxy. It's being built in the open, one version at a time.",
+        lede: "Barycenter is a personal notes app for Windows. Every note is a plain markdown file in a folder you choose, grouped with tags and connected with links, and over time the notes form a galaxy. Next to the notes live a habit tracker and a time tracker. This page follows the work, one version at a time.",
         done: "Done", "in-progress": "In progress", planned: "Planned",
         currentVersion: "Current version", milestonesDone: "Milestones done", featuresBuilt: "Features built",
         of: "of", lastUpdated: "Last updated", emptyCol: "Nothing here right now. The next phase starts soon.",
-        description: "Barycenter is a personal notes app for Windows, being built in the open. Here's what's done and what's next."
+        description: "Barycenter is a personal notes app for Windows. Here's what's done and what's next."
       },
       sv: {
         tagline: "Mittpunkten som allt kretsar kring.",
-        nowOn: "Just nu på version",
-        scrollHint: "Framsteg",
-        scrollLabel: "Scrolla ner till framstegstavlan",
-        eyebrow: "Loggbok",
+        nowOn: "Nu på version", testing: "testas just nu",
+        scrollHint: "En första titt", scrollLabel: "Scrolla ner till en första titt på den nya stilen",
+        lookHeading: "En första titt på den nya stilen",
+        lookLede: "Efter 0.6 får hela appen en ny dräkt av frostat glas. Den här webbplatsen bär den redan, och teckningen visar hur Barycenter självt kan komma att se ut. Det är en skiss, så den färdiga appen kan bli annorlunda.",
+        look1: "Glaspaneler över en bild du väljer: dyner i skymningen, mjukt ljus, berg eller galaxen",
+        look2: "Anteckningar, Vanor, Tid och Graf byts högst upp i sidofältet",
+        look3: "Anteckningen ligger på ett lugnt, nästan täckande blad, så texten förblir skarp",
+        lookHint: "Prova de fyra knapparna högst upp i teckningen.",
+        mockLabel: "Teckning av Barycenter i glasstilen",
+        mNotes: "Anteckningar", mHabits: "Vanor", mTime: "Tid", mGraph: "Graf", mSearch: "Sök",
+        mInbox: "Inkorg", mSchool: "Skola", mPhysics: "Fysik", mReading: "Läsning", mIdeas: "Idéer",
+        mHome: "Start", mInsert: "Infoga", mView: "Visa", mDeep: "Djupt arbete",
+        nTitle: "Banor och barycentrum",
+        nP1: "Två kroppar kretsar aldrig kring varandras mittpunkter. Båda kretsar kring en gemensam punkt mellan dem, barycentrum. För jorden och månen ligger den ungefär 4 700 km från jordens mitt, alltså fortfarande inne i jorden.",
+        nP2: "Ju tyngre kroppen är, desto närmare den ligger barycentrum.",
+        nLink: "@Keplers lagar", nT1: "Läs kapitel 4", nT2: "Räkna uppgift 4.12",
+        hTitle: "Den här veckan", days: ["M", "T", "O", "T", "F", "L", "S"],
+        habits: ["Läsa 30 min", "Träning", "Anki", "Morgonrutin"],
+        tRunning: "Djupt arbete, pågår", tTraining: "Träning",
+        gCap: "Huvudtaggar är planeter, anteckningar är stjärnor",
         heading: "Det som är byggt, och det som kommer",
-        lede: "Barycenter är en anteckningsapp för Windows där varje anteckning är en vanlig markdown-fil i en mapp som du själv väljer. Anteckningarna grupperas med taggar och kopplas ihop med länkar, och med tiden bildar de en galax. Appen byggs öppet, en version i taget.",
+        lede: "Barycenter är en personlig anteckningsapp för Windows. Varje anteckning är en vanlig markdown-fil i en mapp du själv väljer, grupperad med taggar och ihopkopplad med länkar, och med tiden bildar anteckningarna en galax. Bredvid anteckningarna finns en vanespårare och en tidsspårare. Den här sidan följer arbetet, en version i taget.",
         done: "Klart", "in-progress": "Pågår", planned: "Planerat",
         currentVersion: "Nuvarande version", milestonesDone: "Klara etapper", featuresBuilt: "Klara funktioner",
         of: "av", lastUpdated: "Senast uppdaterad", emptyCol: "Inget här just nu. Nästa fas börjar snart.",
-        description: "Barycenter är en personlig anteckningsapp för Windows som byggs öppet. Här syns vad som är klart och vad som kommer härnäst."
+        description: "Barycenter är en personlig anteckningsapp för Windows. Här syns vad som är klart och vad som kommer härnäst."
       }
     };
 
@@ -359,6 +564,11 @@
       var parts = String(v == null ? "" : v).split(/\s+\|\s+/);
       return (lang === "sv" && parts[1]) ? parts[1].trim() : parts[0].trim();
     }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
 
     /* ── Board ─────────────────────────────────────────────── */
     var COLS = ["done", "in-progress", "planned"];
@@ -366,18 +576,13 @@
     var RING = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/></svg>';
     var CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>';
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-      });
-    }
     function parse(f) {
       var t = String(f).trim();
       var done = /^(✓|✔|\[x\])\s*/i.test(t);
       return { done: done, text: tr(t.replace(/^(✓|✔|\[x\]|\[ \])\s*/i, "")) };
     }
 
-    var firstRender = true, io = null;
+    var firstRender = true;
 
     function render() {
       var T = UI[lang];
@@ -394,20 +599,19 @@
         b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
       });
 
-      // remember which cards were open, so switching language keeps them as they were
+      // keep open cards open when the language changes
       var openState = {};
       [].forEach.call(document.querySelectorAll(".card"), function (c, i) { openState[i] = c.open; });
 
       var total = 0, totalDone = 0, idx = 0;
       var board = document.getElementById("board");
       board.innerHTML = "";
-      var hidden = firstRender && !reduceMotion && ("IntersectionObserver" in window) ? " hidden-in" : "";
       COLS.forEach(function (key) {
         var ms = data.milestones.filter(function (m) { return m.status === key; });
         var el = document.createElement("section");
         el.className = "col";
         el.setAttribute("data-status", key);
-        var html = '<h3><span class="dot"></span>' + esc(T[key]) + '<span class="n">' + ms.length + '</span></h3>';
+        var html = '<h3><span class="dot"></span>' + esc(T[key]) + '<span class="n">' + ms.length + '</span></h3><div class="cards">';
         if (!ms.length) html += '<p class="empty">' + esc(T.emptyCol) + '</p>';
         ms.forEach(function (m) {
           var feats = (m.features || []).map(parse);
@@ -417,7 +621,7 @@
           var pct = feats.length ? Math.round((d / feats.length) * 100) : 0;
           var isOpen = firstRender ? m.status === "in-progress" : !!openState[idx];
           idx++;
-          html += '<details class="card' + hidden + '"' + (isOpen ? " open" : "") + '><summary>' +
+          html += '<details class="card glass"' + (isOpen ? " open" : "") + '><summary>' +
             '<span class="tag">' + esc(tr(m.version)) + '</span>' +
             '<span class="title">' + esc(tr(m.title)) + '</span>' +
             '<span class="sum">' + esc(tr(m.summary)) + '</span>' +
@@ -430,7 +634,7 @@
             }).join("") +
             '</ul></details>';
         });
-        el.innerHTML = html;
+        el.innerHTML = html + '</div>';
         board.appendChild(el);
       });
 
@@ -440,232 +644,261 @@
         '<div class="stat"><div class="k">' + esc(T.currentVersion) + '</div><div class="v">' + esc(data.currentVersion || "–") + '</div></div>' +
         '<div class="stat"><div class="k">' + esc(T.milestonesDone) + '</div><div class="v">' + count("done") + ' <small>' + esc(T.of) + ' ' + data.milestones.length + '</small></div></div>' +
         '<div class="stat"><div class="k">' + esc(T.featuresBuilt) + '</div><div class="v">' + totalDone + ' <small>' + esc(T.of) + ' ' + total + '</small></div>' +
-          '<div class="meter"><i id="meter" data-w="' + pctAll + '"' + (firstRender ? "" : ' style="width:' + pctAll + '%"') + '></i></div></div>';
-      document.getElementById("heroVersion").textContent = data.currentVersion ? T.nowOn + " " + data.currentVersion : "";
+          '<div class="meter"><i id="meter" style="width:' + (firstRender ? 0 : pctAll) + '%"></i></div></div>';
+      if (firstRender) setTimeout(function () { var m = document.getElementById("meter"); if (m) m.style.width = pctAll + "%"; }, 400);
+
+      document.getElementById("nowOn").textContent = data.currentVersion ? T.nowOn + " " + data.currentVersion : "";
+      var testing = document.getElementById("testing");
+      testing.hidden = !data.testingVersion;
+      testing.textContent = data.testingVersion ? data.testingVersion + " " + T.testing : "";
       document.getElementById("updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
 
-      if (firstRender) revealOnScroll();
+      drawWeek(T);
       firstRender = false;
-    }
-
-    // Reveal cards and the meter as they scroll into view (first load only)
-    function revealOnScroll() {
-      var cards = [].slice.call(document.querySelectorAll(".card"));
-      var meter = document.getElementById("meter");
-      var reveal = function (el) {
-        if (el.id === "meter") { el.style.width = el.getAttribute("data-w") + "%"; }
-        else { el.classList.remove("hidden-in"); }
-      };
-      if ("IntersectionObserver" in window && !reduceMotion) {
-        io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e, i) {
-            if (e.isIntersecting) {
-              var el = e.target;
-              setTimeout(function () { reveal(el); }, i * 70);
-              io.unobserve(el);
-            }
-          });
-        }, { threshold: 0.12 });
-        cards.concat([meter]).forEach(function (c) { io.observe(c); });
-      } else {
-        cards.concat([meter]).forEach(reveal);
-      }
     }
 
     function setLang(next) {
       if (next === lang) return;
       lang = next;
       try { localStorage.setItem("barycenter-lang", lang); } catch (e) {}
-      if (io) { io.disconnect(); io = null; }
       if (reduceMotion) { render(); return; }
       document.body.classList.add("switching");
-      setTimeout(function () {
-        render();
-        document.body.classList.remove("switching");
-      }, 250);
+      setTimeout(function () { render(); document.body.classList.remove("switching"); }, 250);
     }
     [].forEach.call(document.querySelectorAll(".lang button"), function (b) {
       b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
     });
 
+    /* ── The drawing of the glass app ──────────────────────── */
+    // a fixed little random generator, so the drawing looks the same on every visit
+    function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+    function drawWeek(T) {
+      var ticks = [[1,1,1,0,1,0,0], [1,0,1,0,1,0,0], [1,1,1,1,1,0,0], [1,1,0,1,1,0,0]];
+      var cols = ["#9fd6b5", "#f2c27e", "#8fb8ff", "#e69a86"];
+      var goals = [7, 3, 7, 5];
+      var html = "<span></span>";
+      T.days.forEach(function (d, i) { html += '<span class="d' + (i === 4 ? " today" : "") + '">' + d + "</span>"; });
+      html += "<span></span>";
+      T.habits.forEach(function (h, r) {
+        var n = 0;
+        html += '<span class="n">' + esc(h) + "</span>";
+        ticks[r].forEach(function (t, i) { if (t) n++; html += '<span class="c' + (t ? " y" : "") + '" style="--c:' + cols[r] + '"></span>'; });
+        html += '<span class="tot">' + n + " / " + goals[r] + "</span>";
+      });
+      document.getElementById("week").innerHTML = html;
+    }
+
+    (function stars() {
+      var r = seeded(7), g = document.getElementById("duskStars"), out = "";
+      for (var i = 0; i < 46; i++) {
+        var y = Math.pow(r(), 1.6) * 52;
+        out += '<circle cx="' + (r() * 160).toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.12 + r() * r() * 0.45).toFixed(2) + '" opacity="' + (0.35 + r() * 0.6).toFixed(2) + '"' + (i % 6 === 0 ? ' class="twinkle"' : "") + "/>";
+      }
+      g.innerHTML = out;
+    })();
+
+    (function graph() {
+      var r = seeded(11), svg = document.getElementById("graphSvg");
+      var planets = [
+        { x: 62, y: 52, s: 7, c: "#8fb8ff" }, { x: 132, y: 40, s: 5.5, c: "#f2c27e" },
+        { x: 112, y: 86, s: 6, c: "#9fd6b5" }, { x: 160, y: 78, s: 4.5, c: "#e69a86" }
+      ];
+      var lines = "", dots = "", glow = "";
+      var notes = [];
+      planets.forEach(function (p, pi) {
+        var n = 10 + Math.round(r() * 8);
+        for (var i = 0; i < n; i++) {
+          var a = r() * Math.PI * 2, d = p.s + 4 + r() * 20;
+          var nx = p.x + Math.cos(a) * d, ny = p.y + Math.sin(a) * d * 0.7;
+          notes.push({ x: nx, y: ny, p: pi });
+          lines += '<line x1="' + p.x + '" y1="' + p.y + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + p.c + '" stroke-opacity=".22" stroke-width=".35"/>';
+          dots += '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="' + (0.6 + r() * 0.9).toFixed(2) + '" fill="#f4f1ff"' + (i % 5 === 0 ? ' class="twinkle"' : "") + "/>";
+        }
+      });
+      for (var k = 0; k < 14; k++) {
+        var a1 = notes[Math.floor(r() * notes.length)], b1 = notes[Math.floor(r() * notes.length)];
+        if (a1.p !== b1.p) lines += '<line x1="' + a1.x.toFixed(1) + '" y1="' + a1.y.toFixed(1) + '" x2="' + b1.x.toFixed(1) + '" y2="' + b1.y.toFixed(1) + '" stroke="#ffffff" stroke-opacity=".14" stroke-width=".3"/>';
+      }
+      var bg = "";
+      for (var s = 0; s < 60; s++) bg += '<circle cx="' + (r() * 200).toFixed(1) + '" cy="' + (r() * 120).toFixed(1) + '" r="' + (0.15 + r() * 0.35).toFixed(2) + '" fill="#fff" opacity="' + (0.2 + r() * 0.4).toFixed(2) + '"/>';
+      planets.forEach(function (p, i) {
+        glow += '<radialGradient id="pg' + i + '"><stop offset="0" stop-color="' + p.c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + p.c + '" stop-opacity="0"/></radialGradient>';
+      });
+      var pl = planets.map(function (p, i) {
+        return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.s * 2.6 + '" fill="url(#pg' + i + ')"/>' +
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.s + '" fill="' + p.c + '"/>' +
+          '<circle cx="' + (p.x - p.s * 0.3) + '" cy="' + (p.y - p.s * 0.35) + '" r="' + p.s * 0.45 + '" fill="#fff" opacity=".28"/>';
+      }).join("");
+      svg.innerHTML = "<defs>" + glow + "</defs>" + bg + lines + dots + pl;
+    })();
+
+    var pagesEl = document.getElementById("pages"), ind = document.getElementById("pagesInd");
+    function placeInd() {
+      var on = pagesEl.querySelector('[aria-pressed="true"]');
+      if (!on) return;
+      ind.style.width = on.offsetWidth + "px";
+      ind.style.height = on.offsetHeight + "px";
+      ind.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+    }
+    [].forEach.call(pagesEl.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        var v = b.getAttribute("data-view");
+        [].forEach.call(pagesEl.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        [].forEach.call(document.querySelectorAll("#mock .view"), function (el) { el.hidden = el.getAttribute("data-for") !== v; });
+        placeInd();
+      });
+    });
+    if (window.ResizeObserver) new ResizeObserver(placeInd).observe(pagesEl);
+    window.addEventListener("load", placeInd);
+
+    // the drawing's timers tick, like the real small timer
+    var started = Date.now() - (42 * 60 + 17) * 1000;
+    function tick() {
+      var s = Math.floor((Date.now() - started) / 1000);
+      var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+      var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+      [].forEach.call(document.querySelectorAll("#mock .clock"), function (c) {
+        c.textContent = c.getAttribute("data-short") ? h + ":" + p2(m) : h + ":" + p2(m) + ":" + p2(sec);
+      });
+    }
+    tick();
+    if (!reduceMotion) setInterval(tick, 1000);
+
     render();
+    placeInd();
 
-
-    /* ── Sky: starfield + spiral galaxy ────────────────────── */
+    /* ── Sky: night, stars and a warm spiral galaxy ────────── */
     var canvas = document.getElementById("sky");
     var ctx = canvas.getContext("2d");
-    var W, H, DPR, stars = [], galaxy = [], dust = [];
+    var W, H, DPR, stars = [], back = null, disc = null, R = 0;
 
     function rand(a, b) { return a + Math.random() * (b - a); }
     function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
-    // Sandstone stars: specks of rust, terracotta and umber on warm sand
-    function starColour() {
-      var x = Math.random();
-      if (x < 0.45) return "122,42,23";   // deep rust
-      if (x < 0.75) return "156,59,31";   // burnt sienna
-      if (x < 0.92) return "208,102,47";  // terracotta
-      return "94,31,16";                  // umber
+    // The still parts (night gradient, nebula haze, faint far stars) are painted once
+    function paintBack() {
+      back = document.createElement("canvas");
+      back.width = W * DPR; back.height = H * DPR;
+      var b = back.getContext("2d");
+      b.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var g = b.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#070818"); g.addColorStop(0.6, "#0c0b22"); g.addColorStop(1, "#1a1028");
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+      var clouds = [[0.12, 0.25, 0.5, "92,74,170"], [0.9, 0.35, 0.45, "60,82,170"], [0.78, 0.92, 0.55, "190,104,90"], [0.2, 0.85, 0.4, "120,70,140"]];
+      clouds.forEach(function (c) {
+        var cr = Math.max(W, H) * c[2];
+        var rg = b.createRadialGradient(W * c[0], H * c[1], 0, W * c[0], H * c[1], cr);
+        rg.addColorStop(0, "rgba(" + c[3] + ",0.20)"); rg.addColorStop(1, "rgba(" + c[3] + ",0)");
+        b.fillStyle = rg; b.fillRect(0, 0, W, H);
+      });
+      var n = Math.round(W * H / 2200);
+      for (var i = 0; i < n; i++) {
+        b.fillStyle = "rgba(255,255,255," + rand(0.08, 0.4).toFixed(2) + ")";
+        var s = Math.random() < 0.9 ? 0.7 : 1.2;
+        b.fillRect(Math.random() * W, Math.random() * H, s, s);
+      }
     }
-    var bright = [];
+
+    // The galaxy is painted face-on once, then turned and tilted each frame
+    function paintDisc() {
+      R = Math.min(W, H) * (W < 640 ? 0.62 : 0.55);
+      var size = Math.ceil(R * 2 * DPR);
+      disc = document.createElement("canvas");
+      disc.width = disc.height = size;
+      var d = disc.getContext("2d"), c = size / 2, k = size / 2;
+      d.globalCompositeOperation = "lighter";
+      // soft arm light
+      for (var a = 0; a < 3; a++) {
+        for (var j = 0; j < 22; j++) {
+          var dist = 0.12 + j / 22 * 0.85, ang = a * (Math.PI * 2 / 3) + dist * 5.0 + gauss() * 0.12;
+          var x = c + Math.cos(ang) * dist * k, y = c + Math.sin(ang) * dist * k;
+          var rr = k * (0.22 - dist * 0.1);
+          var col = dist < 0.4 ? "240,168,104" : dist < 0.7 ? "214,118,110" : "120,104,210";
+          var g = d.createRadialGradient(x, y, 0, x, y, rr);
+          g.addColorStop(0, "rgba(" + col + ",0.10)"); g.addColorStop(1, "rgba(" + col + ",0)");
+          d.fillStyle = g; d.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+        }
+      }
+      // stars along the arms
+      var n = W < 640 ? 3200 : 7000;
+      for (var i = 0; i < n; i++) {
+        var core = Math.random() < 0.14, dd, an;
+        if (core) { dd = Math.abs(gauss()) * 0.1; an = Math.random() * Math.PI * 2; }
+        else { dd = 0.1 + 0.9 * Math.pow(Math.random(), 0.85); an = (i % 3) * (Math.PI * 2 / 3) + dd * 5.0 + gauss() * (0.3 - dd * 0.12); }
+        var px = c + Math.cos(an) * dd * k, py = c + Math.sin(an) * dd * k;
+        var hue, sat, light;
+        if (dd < 0.15) { hue = rand(32, 42); sat = 90; light = rand(78, 92); }
+        else if (dd < 0.55) { hue = Math.random() < 0.7 ? rand(22, 36) : rand(8, 16); sat = rand(70, 90); light = rand(60, 76); }
+        else { hue = Math.random() < 0.55 ? rand(245, 268) : rand(10, 24); sat = rand(55, 80); light = rand(62, 78); }
+        var sz = (Math.pow(Math.random(), 2.4) * 1.8 + 0.5) * DPR;
+        d.fillStyle = "hsla(" + hue + "," + sat + "%," + light + "%," + rand(0.25, 0.75).toFixed(2) + ")";
+        d.fillRect(px, py, sz, sz);
+      }
+      // glowing core
+      var cg = d.createRadialGradient(c, c, 0, c, c, k * 0.32);
+      cg.addColorStop(0, "rgba(255,240,214,0.85)"); cg.addColorStop(0.25, "rgba(255,206,150,0.35)"); cg.addColorStop(1, "rgba(255,190,130,0)");
+      d.fillStyle = cg; d.fillRect(0, 0, size, size);
+    }
 
     function build() {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * DPR; canvas.height = H * DPR;
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-      var area = W * H;
-      // Small four-pointed sparkles, most of them tiny, a few larger
+      paintBack(); paintDisc();
       stars = [];
-      var nStars = Math.min(260, Math.round(area / 6500));
-      for (var i = 0; i < nStars; i++) {
-        stars.push({ x: Math.random() * W, y: Math.random() * H, len: 1.6 + Math.pow(Math.random(), 2.5) * 4.4,
-          a: rand(0.35, 0.8), tw: rand(0.4, 1.8), ph: rand(0, 6.28), depth: rand(0.05, 0.35), c: starColour() });
-      }
-      // A few brighter sparkles with a soft glow, spread out like a real sky
-      bright = [];
-      var nBright = Math.max(8, Math.round(area / 70000));
-      for (var b = 0; b < nBright; b++) {
-        bright.push({ x: Math.random() * W, y: Math.random() * H, len: rand(6, 10), halo: rand(7, 12),
-          a: rand(0.6, 0.9), tw: rand(0.2, 0.8), ph: rand(0, 6.28), depth: rand(0.12, 0.3),
-          c: Math.random() < 0.6 ? "208,102,47" : "156,59,31" });
-      }
-
-      // Spiral galaxy: logarithmic arms plus a bright core
-      galaxy = [];
-      var R = Math.min(W, H) * (W < 640 ? 0.62 : 0.56);
-      var arms = 3, nG = W < 640 ? 3000 : 6500;
-      for (var j = 0; j < nG; j++) {
-        var core = false;
-        var dist, ang;
-        if (core) {
-          dist = Math.abs(gauss()) * 0.11;
-          ang = Math.random() * Math.PI * 2;
-        } else {
-          dist = 0.13 + 0.87 * Math.pow(Math.random(), 0.8);
-          var arm = j % arms;
-          ang = arm * (Math.PI * 2 / arms) + dist * 5.2 + gauss() * (0.32 - dist * 0.12);
-        }
-        var r = dist * R;
-        // colour: deep rust core → terracotta arms → peach sand at the edges
-        var hue, sat, light;
-        if (dist < 0.12) { hue = rand(10, 18); sat = rand(60, 72); light = rand(22, 34); }
-        else if (Math.random() < 0.18) { hue = rand(22, 30); sat = rand(70, 85); light = rand(58, 68); }
-        else { hue = rand(14, 22); sat = rand(55, 72); light = rand(32, 48) + dist * 10; }
-        galaxy.push({ r: r, ang: ang, size: (core ? rand(0.5, 1.6) : Math.pow(Math.random(), 2.2) * 1.7 + 0.35),
-          col: "hsla(" + hue + "," + sat + "%," + light + "%,", a: Math.min(1, rand(0.22, 0.7) * (1.15 - dist * 0.4) * 1.1),
-          speed: 0.000045 / Math.max(0.18, dist) });
-      }
-      // Soft dust clouds that colour the arms
-      dust = [];
-      for (var k = 0; k < 26; k++) {
-        var dd = rand(0.12, 0.9), arm2 = k % arms;
-        dust.push({ r: dd * R, ang: arm2 * (Math.PI * 2 / arms) + dd * 5.2 + gauss() * 0.15,
-          size: R * rand(0.2, 0.36) * (1.1 - dd * 0.5), hue: rand(16, 28),
-          speed: 0.000045 / Math.max(0.18, dd) });
+      var n = Math.max(10, Math.round(W * H / 22000));
+      for (var i = 0; i < n; i++) {
+        stars.push({ x: Math.random() * W, y: Math.random() * H, len: rand(1.6, 3.6) + (Math.random() < 0.15 ? 3 : 0),
+          tw: rand(0.4, 1.4), ph: rand(0, 6.28), depth: rand(0.04, 0.2), c: Math.random() < 0.7 ? "255,247,232" : "206,212,255" });
       }
     }
 
-    var scrollY = 0, t0 = performance.now(), galaxyY = 0;
-    // The galaxy turns around the logo: the B is its barycenter
-    function findCentre() {
-      var logo = document.querySelector(".hero .logo");
-      galaxyY = H / 2;
-      if (logo) {
-        var r = logo.getBoundingClientRect();
-        if (r.height) galaxyY = r.top + (window.scrollY || 0) + r.height / 2;
-      }
-    }
-    var tilt = 0.42, rot = -0.45; // view the disc at an angle
-    var veil = document.getElementById("veil");
-    var heroInner = document.getElementById("heroInner");
-
-    // A four-pointed star: thin rays that curve in to a small bright centre
     function sparkle(x, y, len) {
-      var w = len * 0.22;
+      var w = len * 0.06;
       ctx.beginPath();
       ctx.moveTo(x, y - len);
-      ctx.quadraticCurveTo(x + w * 0.25, y - w * 0.25, x + len, y);
-      ctx.quadraticCurveTo(x + w * 0.25, y + w * 0.25, x, y + len);
-      ctx.quadraticCurveTo(x - w * 0.25, y + w * 0.25, x - len, y);
-      ctx.quadraticCurveTo(x - w * 0.25, y - w * 0.25, x, y - len);
+      ctx.quadraticCurveTo(x + w, y - w, x + len, y);
+      ctx.quadraticCurveTo(x + w, y + w, x, y + len);
+      ctx.quadraticCurveTo(x - w, y + w, x - len, y);
+      ctx.quadraticCurveTo(x - w, y - w, x, y - len);
       ctx.fill();
     }
 
+    var scrollY = 0, t0 = performance.now(), galaxyY = 0;
+    var orb = document.getElementById("orb"), heroInner = document.getElementById("heroInner");
+    // The galaxy turns around the logo: the B is its barycenter
+    function findCentre() {
+      var r = orb.getBoundingClientRect();
+      galaxyY = r.height ? r.top + (window.scrollY || 0) + r.height / 2 : H * 0.4;
+    }
+
     function draw(now) {
-      var t = (now - t0);
-      ctx.clearRect(0, 0, W, H);
+      var t = now - t0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(back, 0, 0);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-      // deep space background
-      var bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
-      bg.addColorStop(0, "#fbf3e6");
-      bg.addColorStop(0.5, "#f3e6d1");
-      bg.addColorStop(1, "#e4cfae");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+      var k = Math.min(1, scrollY / H);
+      // starts behind the logo, then settles in the middle of the screen behind the glass
+      var cx = W / 2, cy = galaxyY - scrollY + (H * 0.5 - (galaxyY - scrollY)) * Math.min(1, scrollY / (H * 0.8));
+      ctx.save();
+      ctx.globalAlpha = 1 - 0.4 * k;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.42);
+      ctx.scale(1, 0.44);
+      ctx.rotate(t * 0.000016);
+      ctx.drawImage(disc, -R, -R, R * 2, R * 2);
+      ctx.restore();
 
-      // stars with gentle parallax and twinkle
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
         var y = (s.y - scrollY * s.depth) % H; if (y < 0) y += H;
         var tw = Math.sin(t * 0.001 * s.tw + s.ph);
-        ctx.fillStyle = "rgba(" + s.c + "," + (s.a * (0.7 + 0.3 * tw)).toFixed(3) + ")";
-        sparkle(s.x, y, s.len * (0.9 + 0.1 * tw));
+        ctx.fillStyle = "rgba(" + s.c + "," + (0.55 + 0.35 * tw).toFixed(3) + ")";
+        sparkle(s.x, y, s.len * (0.85 + 0.15 * tw));
       }
-      for (var bi = 0; bi < bright.length; bi++) {
-        var st = bright[bi];
-        var by = (st.y - scrollY * st.depth) % H; if (by < 0) by += H;
-        var ba = st.a * (0.8 + 0.2 * Math.sin(t * 0.001 * st.tw + st.ph));
-        var hg = ctx.createRadialGradient(st.x, by, 0, st.x, by, st.halo);
-        hg.addColorStop(0, "rgba(" + st.c + "," + (ba * 0.5).toFixed(3) + ")");
-        hg.addColorStop(1, "rgba(" + st.c + ",0)");
-        ctx.fillStyle = hg;
-        ctx.fillRect(st.x - st.halo, by - st.halo, st.halo * 2, st.halo * 2);
-        ctx.fillStyle = "rgba(" + st.c + "," + ba.toFixed(3) + ")";
-        sparkle(st.x, by, st.len * (0.92 + 0.08 * Math.sin(t * 0.001 * st.tw + st.ph)));
-      }
-
-      // galaxy: drifts up and fades as you scroll
-      var fade = Math.max(0, 1 - scrollY / (H * 0.95));
-      if (fade > 0.01) {
-        var cx = W / 2, cy = galaxyY - scrollY * 0.35;
-        var cosR = Math.cos(rot), sinR = Math.sin(rot);
-        ctx.globalCompositeOperation = "multiply";
-
-        for (var d = 0; d < dust.length; d++) {
-          var q = dust[d], qa = q.ang + t * q.speed;
-          var qx = Math.cos(qa) * q.r, qy = Math.sin(qa) * q.r * tilt;
-          var px = cx + qx * cosR - qy * sinR, py = cy + qx * sinR + qy * cosR;
-          var g = ctx.createRadialGradient(px, py, 0, px, py, q.size);
-          g.addColorStop(0, "hsla(" + q.hue + ",75%,66%," + (0.1 * fade).toFixed(3) + ")");
-          g.addColorStop(1, "hsla(" + q.hue + ",75%,62%,0)");
-          ctx.fillStyle = g;
-          ctx.fillRect(px - q.size, py - q.size, q.size * 2, q.size * 2);
-        }
-
-        for (var j = 0; j < galaxy.length; j++) {
-          var p = galaxy[j], an = p.ang + t * p.speed;
-          var x = Math.cos(an) * p.r, yy = Math.sin(an) * p.r * tilt;
-          var gx = cx + x * cosR - yy * sinR, gy = cy + x * sinR + yy * cosR;
-          ctx.fillStyle = p.col + (p.a * fade).toFixed(3) + ")";
-          ctx.fillRect(gx, gy, p.size, p.size);
-        }
-
-        // glowing core
-        var cr = Math.min(W, H) * 0.22;
-        var core = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-        core.addColorStop(0, "rgba(242,166,110," + (0.44 * fade).toFixed(3) + ")");
-        core.addColorStop(0.45, "rgba(242,166,110," + (0.18 * fade).toFixed(3) + ")");
-        core.addColorStop(1, "rgba(242,166,110,0)");
-        ctx.save();
-        ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(1, 0.7); ctx.translate(-cx, -cy);
-        ctx.fillStyle = core;
-        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        ctx.globalCompositeOperation = "source-over";
-      }
-
       if (!reduceMotion) requestAnimationFrame(draw);
     }
 
@@ -673,25 +906,25 @@
       scrollY = window.scrollY || window.pageYOffset;
       var k = Math.min(1, scrollY / (H * 0.7));
       heroInner.style.opacity = String(1 - k);
-      heroInner.style.transform = "translateY(" + (scrollY * 0.25) + "px) scale(" + (1 - k * 0.06) + ")";
-      veil.style.opacity = String(k);
+      heroInner.style.transform = "translateY(" + (scrollY * 0.25) + "px)";
       if (reduceMotion) draw(performance.now());
     }
 
-    var resizeTimer;
+    var resizeTimer, lastW = window.innerWidth;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { build(); findCentre(); if (reduceMotion) draw(performance.now()); }, 150);
+      resizeTimer = setTimeout(function () {
+        // phones change the height while scrolling; only rebuild when the width changes or it grows a lot
+        if (window.innerWidth === lastW && Math.abs(window.innerHeight - H) < 160) return;
+        lastW = window.innerWidth;
+        build(); findCentre(); if (reduceMotion) draw(performance.now());
+      }, 150);
     });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     build();
     findCentre();
-    var logoImg = document.querySelector(".hero .logo");
-    if (logoImg) {
-      if (!logoImg.complete) logoImg.addEventListener("load", findCentre);
-      logoImg.addEventListener("animationend", findCentre); // its rise-in animation moves it slightly
-    }
+    orb.addEventListener("animationend", findCentre);
     window.addEventListener("load", findCentre);
     onScroll();
     requestAnimationFrame(draw);
