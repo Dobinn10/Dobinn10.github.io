@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────
 
 window.BARYCENTER = {
-  updated: "29 November 2026 | 29 november 2026",
+  updated: "30 November 2026 | 30 november 2026",
   currentVersion: "0.5.31",
   testingVersion: "0.5.33",
 
@@ -262,6 +262,7 @@ window.BARYCENTER = {
         "✓ Faint guide lines in the week, month and year charts | Svaga stödlinjer i diagrammen för vecka, månad och år",
         "✓ Ctrl+Z undoes adding or removing a tag or link | Ctrl+Z ångrar när du lägger till eller tar bort en tagg eller länk",
         "✓ Deleting a note goes back to the one you had open before | När du raderar en anteckning går du tillbaka till den du hade öppen innan",
+        "A new logo: a glass B with a steep planet ring | En ny logga: ett B av glas med en brant planetring",
       ],
     },
 
