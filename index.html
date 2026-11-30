@@ -3,256 +3,513 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Barycenter</title>
+<title>Rimal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Barycenter is a personal notes app for Windows. Here's what's done and what's next.">
-<meta name="theme-color" content="#080a18">
-<link rel="icon" type="image/png" href="icon-g7.png">
-<link rel="apple-touch-icon" href="icon-g7.png">
+<meta name="description" content="Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app blocker for Android. Here's what's done and what's next.">
+<meta name="theme-color" content="#2B241D">
+<link rel="icon" type="image/png" href="rimal-icon-256.png">
+<link rel="apple-touch-icon" href="rimal-icon-256.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-  /* Desert night under glass: a warm galaxy turns around the Ringed B, and every panel
-     is frosted glass over it, as a first taste of the app's coming glass look. */
+  /* Layout: a desert you can walk through sideways. The hero is one wide landscape:
+     Rimal stands on the left, Serai's gate waits on the right. Below the dunes the page
+     is sand, with the progress board laid on frosted glass. Colours come from the six
+     desert schemes of the Rimal style guide; script sets them on :root. */
+  @property --sky-top { syntax: "<color>"; inherits: true; initial-value: #2B241D; }
+  @property --sky-bot { syntax: "<color>"; inherits: true; initial-value: #6B5642; }
+  @property --ink     { syntax: "<color>"; inherits: true; initial-value: #F2E6D4; }
+  @property --muted   { syntax: "<color>"; inherits: true; initial-value: #BFAE98; }
+  @property --accent  { syntax: "<color>"; inherits: true; initial-value: #E0B98A; }
+  @property --accent-2 { syntax: "<color>"; inherits: true; initial-value: #C9A078; }
+  @property --on-accent { syntax: "<color>"; inherits: true; initial-value: #2B241D; }
+  @property --sun     { syntax: "<color>"; inherits: true; initial-value: #D9BF94; }
+  @property --d1      { syntax: "<color>"; inherits: true; initial-value: #7D6448; }
+  @property --d2      { syntax: "<color>"; inherits: true; initial-value: #5B4733; }
+  @property --d3      { syntax: "<color>"; inherits: true; initial-value: #3A2D22; }
+  @property --ground  { syntax: "<color>"; inherits: true; initial-value: #352A21; }
+  @property --stars   { syntax: "<number>"; inherits: true; initial-value: 1; }
+
   :root {
+    /* Sandstorm by night until the script picks the visitor's desert */
     color-scheme: dark;
-    --sky: #080a18;          /* night behind everything */
-    --ink: #eee9f5;          /* main text */
-    --soft: #b5aec8;         /* second text */
-    --faint: #7f7898;        /* hints, counts */
-    --gold: #f2c27e;         /* warm light from the galaxy core */
-    --done: #9fd6b5;
-    --now: #f2c27e;
-    --next: #b9b3ee;
-    --glass: rgba(26, 22, 48, 0.40);
-    --glass-strong: rgba(30, 26, 54, 0.62);
-    --glass-line: rgba(255, 255, 255, 0.12);
-    --glass-hi: rgba(255, 255, 255, 0.20);
-    --sheet: rgba(15, 13, 28, 0.88);
-    --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-    --ui: Geist, "Segoe UI", system-ui, -apple-system, sans-serif;
-    --blur: blur(20px) saturate(1.5);
+    --sky-top: #2B241D; --sky-bot: #6B5642; --ink: #F2E6D4; --muted: #BFAE98;
+    --accent: #E0B98A; --accent-2: #C9A078; --on-accent: #2B241D; --sun: #D9BF94;
+    --d1: #7D6448; --d2: #5B4733; --d3: #3A2D22; --ground: #352A21; --stars: 1;
+    --faint: color-mix(in srgb, var(--muted) 72%, transparent);
+
+    /* glass by night (style guide §4) */
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-card: rgba(255, 255, 255, 0.10);
+    --glass-soft: rgba(255, 255, 255, 0.06);
+    --glass-solid: rgba(255, 255, 255, 0.16);
+    --glass-line: rgba(255, 255, 255, 0.17);
+    --glass-hi: rgba(255, 255, 255, 0.14);
+    --thick: rgba(12, 12, 22, 0.88);
+    --sheet: color-mix(in srgb, var(--sky-top) 92%, transparent);
+    --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+    --float: 0 10px 30px rgba(0, 0, 0, 0.55);
+
+    /* category colours, night column */
+    --c-red: #FF8787; --c-orange: #FFA94D; --c-yellow: #FFD43B; --c-green: #69DB7C;
+    --c-teal: #3BC9DB; --c-blue: #74C0FC; --c-purple: #B197FC; --c-pink: #F783AC;
+
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --read: Newsreader, Georgia, serif;
+    --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dh: clamp(160px, 32vh, 320px);           /* height of the dunes */
+
+    transition: --sky-top .9s var(--glide), --sky-bot .9s var(--glide), --ink .9s var(--glide),
+      --muted .9s var(--glide), --accent .9s var(--glide), --accent-2 .9s var(--glide),
+      --on-accent .9s var(--glide), --sun .9s var(--glide), --d1 .9s var(--glide), --d2 .9s var(--glide),
+      --d3 .9s var(--glide), --ground .9s var(--glide), --stars .9s var(--glide);
   }
+  :root[data-mode="light"] {
+    color-scheme: light;
+    --glass: rgba(255, 255, 255, 0.34);
+    --glass-card: rgba(255, 252, 246, 0.58);
+    --glass-soft: rgba(255, 255, 255, 0.38);
+    --glass-solid: rgba(255, 255, 255, 0.82);
+    --glass-line: rgba(255, 255, 255, 0.60);
+    --glass-hi: rgba(255, 255, 255, 0.90);
+    --thick: rgba(255, 252, 246, 0.92);
+    --sheet: rgba(255, 252, 246, 0.90);
+    --shadow: 0 18px 40px -18px rgba(60, 40, 20, 0.35);
+    --float: 0 10px 30px rgba(60, 40, 20, 0.16);
+    --c-red: #C92A2A; --c-orange: #D9480F; --c-yellow: #B08800; --c-green: #2B8A3E;
+    --c-teal: #0C8599; --c-blue: #1971C2; --c-purple: #7048E8; --c-pink: #C2255C;
+  }
+
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--sky);
+    background: var(--ground);
     color: var(--ink);
-    font: 16px/1.6 var(--ui);
+    font: 16px/1.6 var(--sans);
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-  .glass {
-    background: var(--glass);
-    border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 48px -28px rgba(0, 0, 0, 0.7);
-    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  }
-
-  /* ── Sky (fixed canvas behind everything) ───────────────── */
-  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
-
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .gutter {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   .wrap { max-width: 1180px; margin: 0 auto; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  /* ── Hero ───────────────────────────────────────────────── */
+  .glass {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  }
+  .seg {
+    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 4px; border-radius: 999px;
+    background: var(--glass-soft); border: 1px solid var(--glass-line);
+  }
+  .seg button {
+    position: relative; z-index: 1; border: 0; background: transparent; cursor: pointer;
+    padding: 7px 14px; border-radius: 999px; font-size: .86rem; font-weight: 500; color: var(--muted);
+    white-space: nowrap; transition: color .3s;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { color: var(--on-accent); font-weight: 600; }
+  .seg .ind {
+    position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px;
+    border-radius: 999px; background: var(--accent);
+    box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 70%, transparent);
+    transition: transform .42s var(--glide), width .42s var(--glide);
+  }
+
+  /* ── Hero: the desert ───────────────────────────────────── */
   .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) calc(100% - var(--dh) * 0.55), var(--sky-bot) 100%);
+  }
+  .scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .stars { position: absolute; inset: 0 0 35% 0; opacity: var(--stars); }
+  .stars i {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: var(--ink); opacity: .7;
+    animation: twinkle 5s ease-in-out infinite;
+  }
+  .stars i.b { width: 3px; height: 3px; box-shadow: 0 0 6px var(--ink); }
+  @keyframes twinkle { 50% { opacity: .25; } }
+
+  .sun {
+    --sx: 74%; --sy: calc(100% - var(--dh) * 0.74); --sr: clamp(32px, 4.6vw, 74px);
+    position: absolute; left: calc(var(--sx) - var(--sr)); top: calc(var(--sy) - var(--sr));
+    width: calc(var(--sr) * 2); height: calc(var(--sr) * 2); border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--sun) 45%, white) 0%, var(--sun) 62%, color-mix(in srgb, var(--sun) 85%, var(--sky-bot)) 100%);
+    box-shadow: 0 0 40px 6px color-mix(in srgb, var(--sun) 45%, transparent), 0 0 160px 60px color-mix(in srgb, var(--sun) 18%, transparent);
+    opacity: .9;
+    translate: calc(var(--p, 0) * -10vw) calc(var(--sink, 0) * 1px);
+    animation: sunrise 1.8s .1s var(--glide) both;
+  }
+  :root[data-mode="night"] .sun { opacity: .96; }
+  :root[data-scene="haze"] .sun { --sr: clamp(28px, 4vw, 64px); opacity: .78; }
+  :root[data-scene="moon"] .sun { --sx: 71%; --sy: 30%; --sr: clamp(44px, 6.4vw, 100px); }
+  :root[data-scene="flat"] .sun { --sy: calc(100% - var(--dh) * 0.62); --sr: clamp(28px, 4vw, 60px); }
+  @keyframes sunrise { from { transform: translateY(70px); opacity: 0; } }
+
+  .layer {
+    position: absolute; left: 0; bottom: 0; width: 200%; height: var(--dh);
+    translate: calc(var(--p, 0) * var(--f) * -50%) 0;
+    animation: duneIn 1.4s var(--glide) both;
+  }
+  .layer svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .layer path { transition: opacity .6s; }
+  .l1 { --f: .3; animation-delay: .05s; }
+  .l2 { --f: .55; animation-delay: .15s; }
+  .l3 { --f: .8; animation-delay: .25s; }
+  .l4 { --f: 1; animation-delay: .35s; }
+  @keyframes duneIn { from { transform: translateY(40px); opacity: 0; } }
+  .flatland { opacity: 0; transition: opacity .6s; }
+  :root[data-scene="flat"] .flatland { opacity: 1; }
+  :root[data-scene="flat"] .dune { opacity: 0; }
+  .haze { position: absolute; inset: 0; background: var(--sky-bot); opacity: 0; transition: opacity .9s; }
+  :root[data-scene="haze"] .haze { opacity: .26; }
+  .layer .gate { position: absolute; inset: auto; left: 61%; bottom: 26%; width: clamp(34px, 3.2vw, 54px); height: auto; }
+  :root[data-scene="flat"] .layer .gate { bottom: 17%; }
+  #sand { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+  .topbar {
+    position: absolute; z-index: 5; left: 0; right: 0;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    animation: fade 1.2s .9s both;
+  }
+  .topbar .right { display: flex; align-items: center; gap: 8px; }
+  .prod { width: 220px; }
+  .prod button { padding-inline: 10px; }
+  .prod .ind { width: calc(50% - 4px); transform: translateX(calc(var(--p, 0) * 100%)); transition: none; }
+  .lang .ind { width: calc(50% - 4px); }
+  .lang button { padding-inline: 12px; }
+  .desert-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 6px 14px 6px 6px; border-radius: 999px;
+    background: var(--glass-soft); border: 1px solid var(--glass-line);
+    font-size: .86rem; font-weight: 500;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  .desert-btn .sw { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1px solid var(--glass-line); }
+  .desert-btn .sw svg { width: 100%; height: 100%; display: block; }
+  .prod, .lang { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+  .picker {
+    position: absolute; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px));
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    width: min(360px, calc(100vw - 32px));
+    padding: 18px; border-radius: 22px;
+    background: var(--thick); border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--float);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+    animation: pop .42s var(--glide) both;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .picker h2 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; margin: 0 0 12px; }
+  .picker .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tile {
+    display: grid; gap: 4px; padding: 4px 4px 6px; border-radius: 14px; cursor: pointer;
+    border: 1px solid transparent; background: transparent; text-align: center; font-size: .78rem; color: var(--muted);
+  }
+  .tile svg { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 10px; display: block; }
+  .tile:hover { background: var(--glass-soft); color: var(--ink); }
+  .tile[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--glass-soft); }
+  .picker .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .picker .mode { width: 170px; }
+  .picker .mode .ind { width: calc(50% - 4px); }
+  .picker p { margin: 12px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.45; }
+
+  /* the two stops you can walk between */
+  .world {
     position: relative; z-index: 2;
-    min-height: min(92svh, 860px);
-    display: grid; place-items: center;
-    text-align: center;
-    padding-block: 72px 96px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%; align-items: start;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
-  .hero-inner { display: grid; justify-items: center; will-change: transform, opacity; }
-  .orb {
-    width: clamp(132px, 17vw, 184px); aspect-ratio: 1; border-radius: 50%;
-    display: grid; place-items: center;
-    /* graphite glass, like the G7 app icon */
-    background: radial-gradient(circle at 34% 24%, rgba(110, 120, 134, 0.55), rgba(40, 46, 58, 0.55) 55%, rgba(16, 20, 28, 0.7) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -14px 30px rgba(120, 180, 220, 0.14),
-                0 0 90px rgba(150, 196, 232, 0.22), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
-    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
-    animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both;
+  .world::-webkit-scrollbar { display: none; }
+  .stop {
+    scroll-snap-align: start; scroll-snap-stop: always;
+    min-height: clamp(560px, 84svh, 880px);
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--dh) * 0.45);
+    display: grid; align-items: center; position: relative;
   }
-  .orb img { width: 82%; height: auto; display: block; }
-  .hero h1 {
-    margin: 1.2rem 0 0;
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(3.6rem, 13vw, 9.5rem);
-    line-height: .92; letter-spacing: -0.02em;
-    background: linear-gradient(180deg, #fff9ee 20%, #e9ddc8 60%, #c9b9e6 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: rise 1.6s .12s cubic-bezier(.2,.7,.2,1) both;
+  .stop-in { width: 100%; max-width: 1180px; margin: 0 auto; }
+
+  .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .brand { display: flex; align-items: center; gap: clamp(14px, 2vw, 24px); margin-top: 18px; }
+  .app-tile {
+    width: clamp(84px, 9vw, 124px); aspect-ratio: 1; flex: none; display: block;
+    filter: drop-shadow(0 18px 26px rgba(30, 15, 5, .35)) drop-shadow(0 2px 3px rgba(30, 15, 5, .25));
+    transition: transform .5s var(--glide);
   }
-  .hero .tagline {
-    margin: .9rem 0 0;
-    font-size: clamp(1.02rem, 2.2vw, 1.2rem); font-weight: 300;
-    color: var(--soft);
-    animation: rise 1.6s .3s cubic-bezier(.2,.7,.2,1) both;
+  .app-tile:hover { transform: translateY(-4px) rotate(-2deg); }
+  .r-tile { animation: tileIn 1.2s .35s var(--glide) both; }
+  @keyframes tileIn { from { opacity: 0; transform: translateY(16px) scale(.86); } }
+  .hero h1, .hero .h-serai {
+    margin: 0; font-family: var(--serif); font-weight: 400;
+    font-size: clamp(4.2rem, 12vw, 9.6rem); line-height: .9; letter-spacing: -0.015em;
+    color: var(--ink);
   }
-  .status {
-    display: inline-flex; flex-wrap: wrap; justify-content: center;
-    margin-top: 1.6rem; padding: 4px; gap: 4px;
-    border-radius: 999px;
-    font-size: .86rem;
-    animation: fade 1.6s .8s both;
+  .hero h1 { animation: rise 1.3s .5s var(--glide) both; }
+  .by { display: block; font-family: var(--serif); font-style: italic; font-size: .32em; letter-spacing: 0; color: var(--muted); margin-top: .1em; }
+  .tagline {
+    margin: 22px 0 0; max-width: 34ch;
+    font-family: var(--serif); font-size: clamp(1.45rem, 2.6vw, 2.05rem); line-height: 1.2; color: var(--ink);
+    text-wrap: balance;
   }
-  .status span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; }
-  .status .now { background: rgba(255, 255, 255, 0.10); color: var(--ink); }
-  .status .test { color: var(--soft); }
-  .status .now::before, .status .test::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
-  .status .now::before { background: var(--done); box-shadow: 0 0 10px var(--done); }
-  .status .test::before { border: 1.5px solid var(--now); animation: pulse 2.4s ease-in-out infinite; }
-  .status:has(.test[hidden]) { padding: 0; }
-  .scroll-hint {
-    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-    color: var(--faint); text-decoration: none; font-size: .8rem; letter-spacing: .08em;
-    animation: fade 2s 1.2s both;
-  }
-  .scroll-hint .line {
-    width: 1px; height: 40px; transform-origin: top;
-    background: linear-gradient(var(--faint), transparent);
-    animation: drip 2.4s ease-in-out infinite;
-  }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+  .sub { margin: 10px 0 0; max-width: 52ch; color: var(--muted); font-size: .98rem; }
+  .r-copy > * { animation: rise 1.2s var(--glide) both; }
+  .r-copy > :nth-child(1) { animation-delay: .4s; }
+  .r-copy > :nth-child(3) { animation-delay: .7s; }
+  .r-copy > :nth-child(4) { animation-delay: .8s; }
+  .r-copy > :nth-child(5) { animation-delay: 1s; }
+  .r-copy > :nth-child(2) { animation: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
   @keyframes fade { from { opacity: 0; } }
-  @keyframes drip { 0% { transform: scaleY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-  @keyframes pulse { 50% { opacity: .35; } }
 
-  /* ── Sections ───────────────────────────────────────────── */
-  .band { position: relative; z-index: 2; padding-block: 8vh; }
-  h2 {
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(2.3rem, 5.4vw, 3.6rem);
-    line-height: 1.04; letter-spacing: -0.01em;
-    margin: 0 0 1rem; text-wrap: balance;
+  .status {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    margin-top: 24px; padding: 4px; border-radius: 999px; font-size: .88rem;
   }
-  .lede { color: var(--soft); max-width: 62ch; margin: 0; }
+  .status span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; }
+  .status .now { background: var(--glass-solid); font-weight: 500; }
+  .status .test { color: var(--muted); }
+  .status .now::before, .status .test::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .status .now::before { background: var(--c-green); }
+  .status .test::before { border: 1.5px solid var(--accent); animation: pulse 2.4s ease-in-out infinite; }
+  .status:has(.test[hidden]) { padding: 0; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none;
+    padding: 9px 18px; border-radius: 999px; font-size: .92rem; font-weight: 500;
+    background: var(--glass-solid); border: 1px solid var(--glass-line); color: var(--ink);
+    transition: transform .25s var(--glide), background .25s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  .btn .arrow { transition: transform .3s var(--glide); }
+  .btn:hover .arrow { transform: translateX(3px); }
+  .btn.back:hover .arrow { transform: translateX(-3px); }
 
-  /* ── A first look: the drawing of the glass app ─────────── */
+  .peek {
+    position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--dh) * 0.62);
+    display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px;
+    cursor: pointer; color: var(--ink); text-align: left;
+    animation: fade 1s 1.6s both;
+  }
+  .peek img { width: 38px; height: 38px; display: block; }
+  .peek b { display: block; font-weight: 600; font-size: .9rem; line-height: 1.2; }
+  .peek small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.2; }
+  .peek .arrow { animation: nudge 1.6s 2.6s ease-in-out 3; }
+  @keyframes nudge { 40% { transform: translateX(5px); } }
+
+  /* Serai stop */
+  .serai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 72px); align-items: center; }
+  .s-tile { width: clamp(72px, 7vw, 96px); }
+  .h-serai { font-size: clamp(3.6rem, 9vw, 7.2rem) !important; }
+  .s-feats { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; max-width: 56ch; }
+  .s-feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: .96rem; }
+  .s-feats svg { margin-top: 3px; color: var(--accent); }
+  .s-next { margin: 16px 0 0; padding: 10px 14px; border-radius: 14px; font-size: .9rem; color: var(--muted); max-width: 56ch; }
+  .s-next b { color: var(--ink); font-weight: 600; }
+
+  /* the phone */
+  .phone-col { display: grid; justify-items: center; gap: 12px; }
+  .phone {
+    container-type: inline-size;
+    position: relative; width: clamp(240px, 20vw, 276px); aspect-ratio: 9 / 18.6;
+    border-radius: 40px; padding: 9px; overflow: hidden;
+    background: #14110d; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .14), 0 40px 70px -30px rgba(0, 0, 0, .7);
+  }
+  .screen {
+    position: relative; height: 100%; border-radius: 32px; overflow: hidden;
+    font-size: 4.6cqw; line-height: 1.35; color: var(--ink);
+  }
+  .screen > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ps { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2.6cqw; padding: 7cqw 2.6cqw 2.6cqw; }
+  .pg {
+    background: var(--glass); border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  }
+  .phone.solid .pg { background: color-mix(in srgb, var(--sky-bot) 30%, var(--thick)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pbar { display: flex; align-items: center; gap: .55em; padding: .5em .6em .5em .7em; border-radius: 99em; }
+  .pbar img { width: 1.9em; height: 1.9em; display: block; }
+  .pbar h3 { margin: 0; flex: 1; font-family: var(--serif); font-weight: 400; font-size: 1.55em; line-height: 1; }
+  .pnew { display: inline-flex; align-items: center; gap: .25em; padding: .3em .75em; border-radius: 99em; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: .86em; }
+  .pnew svg { width: 1em; height: 1em; }
+  .ppane { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; border-radius: 1.4em; padding: .6em; display: flex; flex-direction: column; gap: .55em; }
+  .ppane::-webkit-scrollbar { display: none; }
+  .pc { border-radius: 1.1em; padding: .7em .75em; background: var(--glass-card); border: 1px solid var(--glass-line); display: grid; gap: .4em; }
+  .pc.on { border-color: var(--accent); }
+  .pc .hd { display: flex; align-items: center; gap: .55em; }
+  .pc .hd > div { flex: 1; min-width: 0; }
+  .pc .t { font-weight: 600; line-height: 1.2; }
+  .pc .s { font-size: .8em; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .pc .x { font-size: .86em; line-height: 1.35; }
+  .itile { width: 2.1em; height: 2.1em; border-radius: .7em; display: grid; place-items: center; flex: none; color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 16%, var(--glass-solid)); }
+  .itile svg { width: 1.15em; height: 1.15em; }
+  .pseg { display: grid; grid-template-columns: 1fr 1fr; padding: .18em; border-radius: 99em; background: var(--glass-soft); border: 1px solid var(--glass-line); font-size: .78em; flex: none; }
+  .pseg span { padding: .2em .6em; border-radius: 99em; text-align: center; color: var(--muted); }
+  .pseg span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35em; }
+  .chip { display: inline-flex; align-items: center; gap: .3em; padding: .12em .55em; border-radius: 99em; font-size: .74em; border: 1px solid var(--glass-line); background: var(--glass-soft); color: var(--ink); }
+  .chip svg { width: 1em; height: 1em; }
+  .chip.a { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  .chip.w { color: var(--c-orange); border-color: color-mix(in srgb, var(--c-orange) 50%, transparent); }
+  .pbtn { justify-self: start; display: inline-flex; align-items: center; gap: .35em; padding: .3em .8em; border-radius: 99em; background: var(--glass-solid); border: 1px solid var(--glass-line); font-size: .82em; }
+  .pbtn svg { width: 1em; height: 1em; }
+  .pnav { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: .25em; border-radius: 99em; }
+  .pnav button { position: relative; z-index: 1; display: grid; justify-items: center; gap: .1em; padding: .35em .2em; border: 0; background: transparent; border-radius: 99em; font-size: .72em; color: var(--muted); cursor: pointer; transition: color .3s; }
+  .pnav button svg { width: 1.5em; height: 1.5em; }
+  .pnav button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .pnav .ind { position: absolute; z-index: 0; top: .25em; bottom: .25em; left: .25em; width: calc((100% - .5em) / 3); border-radius: 99em; background: var(--glass-solid); box-shadow: inset 0 1px 0 var(--glass-hi); transition: transform .42s var(--glide); }
+  .pv { display: contents; }
+  .pview { animation: glide .42s var(--glide) both; }
+  @keyframes glide { from { opacity: 0; transform: translateY(.6em); } }
+  .big-n { font-family: var(--serif); font-size: 2.4em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .bars { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: .35em; height: 4.2em; }
+  .bars i { display: block; border-radius: .3em .3em .15em .15em; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .bars i.today { background: var(--accent); }
+  .bars-x { display: grid; grid-template-columns: repeat(7, 1fr); font-size: .68em; color: var(--muted); text-align: center; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
+  .two .pc .big-n { font-size: 1.7em; }
+  .arow { display: grid; grid-template-columns: 1fr auto; gap: .1em .5em; font-size: .84em; }
+  .arow .bar { grid-column: 1 / -1; height: .32em; border-radius: 99em; background: var(--glass-line); overflow: hidden; }
+  .arow .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+  .ptiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; }
+  .ptiles button { display: grid; gap: .15em; padding: .2em; border: 1px solid transparent; border-radius: .8em; background: transparent; cursor: pointer; font-size: .66em; color: var(--muted); }
+  .ptiles button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+  .ptiles svg { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: .6em; display: block; }
+  .pseg3 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: .18em; border-radius: 99em; background: var(--glass-soft); border: 1px solid var(--glass-line); font-size: .78em; }
+  .pseg3 button { border: 0; background: transparent; padding: .25em .4em; border-radius: 99em; color: var(--muted); cursor: pointer; font-size: 1em; }
+  .pseg3 button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .lbl { font-size: .8em; color: var(--muted); margin-bottom: -.15em; }
+  .about { text-align: center; font-size: .78em; color: var(--muted); padding: .4em 0 .2em; }
+  .blocked { position: absolute; inset: 0; display: grid; place-items: center; padding: 6cqw; background: color-mix(in srgb, var(--sky-top) 72%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade .35s both; }
+  .bcard { width: 100%; display: grid; justify-items: center; gap: .55em; text-align: center; padding: 1.4em 1em 1.1em; border-radius: 1.6em; background: var(--thick); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), var(--float); animation: glide .42s .05s var(--glide) both; }
+  .bcard img { width: 4.2em; height: 4.2em; }
+  .bcard h3 { margin: .2em 0 0; font-family: var(--serif); font-weight: 400; font-size: 1.7em; line-height: 1.05; }
+  .bcard .s { color: var(--muted); font-size: .86em; }
+  .bcard .go { width: 100%; justify-content: center; padding: .65em; margin-top: .4em; border-radius: 99em; background: var(--accent); color: var(--on-accent); font-weight: 600; display: flex; }
+  .phone-note { font-size: .82rem; color: var(--muted); text-align: center; max-width: 30ch; margin: 0; }
+
+  /* ── Sections below the dunes ───────────────────────────── */
+  .band { position: relative; padding-block: clamp(56px, 9vh, 110px); }
+  h2.big {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 5.2vw, 3.6rem);
+    line-height: 1.04; letter-spacing: -0.01em; margin: 0 0 1rem; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 62ch; margin: 0; }
+  :root[data-mode="light"] .lede { color: color-mix(in srgb, var(--muted) 70%, var(--ink)); }
+
   .look { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .look .feats { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 12px; }
-  .feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--ink); font-size: .95rem; }
-  .feats li svg { width: 18px; height: 18px; margin-top: 3px; color: var(--gold); }
-  .look .hint { margin: 1.4rem 0 0; color: var(--faint); font-size: .86rem; }
+  .feats { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 12px; }
+  .feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: .96rem; }
+  .feats li svg { margin-top: 3px; color: var(--accent); }
+  .hint { margin: 1.4rem 0 0; color: var(--muted); font-size: .86rem; }
 
   .mock {
-    container-type: inline-size;
-    position: relative; border-radius: 22px; overflow: hidden;
+    container-type: inline-size; position: relative; border-radius: 22px; overflow: hidden;
     aspect-ratio: 16 / 10.4; max-width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 6px rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .7);
   }
-  .mock > svg.dusk { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .mock > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .m {
     position: absolute; inset: 0;
-    display: grid; grid-template-columns: 27% minmax(0, 1fr); gap: 1.4cqw; padding: 1.4cqw;
-    font-size: 1.72cqw; line-height: 1.45; color: #f1ecf8;
+    display: grid; grid-template-columns: 27% minmax(0, 1fr); gap: 1.2cqw; padding: 1.2cqw;
+    font-size: 1.72cqw; line-height: 1.45; color: var(--ink);
   }
   .mg {
-    background: rgba(30, 20, 50, 0.36);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1.4em 2.4em -1.6em rgba(0, 0, 0, 0.6);
+    background: var(--glass); border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 1.4em 2.4em -1.6em rgba(0, 0, 0, .45);
     -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
     border-radius: 1.3em;
   }
   .m-side { display: flex; flex-direction: column; gap: .8em; padding: .8em; min-width: 0; }
-  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: .25em; padding: .25em; border-radius: 1em; background: rgba(255, 255, 255, 0.07); position: relative; }
+  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: .25em; padding: .25em; border-radius: 1em; background: var(--glass-soft); position: relative; }
   .pages button {
-    position: relative; z-index: 1;
-    display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0;
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0;
     padding: .45em .3em .35em; border: 0; border-radius: .8em; background: transparent;
-    font-size: .86em; line-height: 1.2; color: rgba(241, 236, 248, 0.72); cursor: pointer;
-    transition: color .25s;
+    font-size: .86em; line-height: 1.2; color: var(--muted); cursor: pointer; transition: color .25s;
   }
-  .pages button svg { width: 1.3em; height: 1.3em; flex: none; }
+  .pages button svg { width: 1.3em; height: 1.3em; }
   .pages button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pages button[aria-pressed="true"] { color: #fff; }
-  .pages button:hover { color: #fff; }
-  .pages .ind {
-    position: absolute; z-index: 0; border-radius: .8em;
-    background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 .3em .8em -.4em rgba(0, 0, 0, .5);
-    transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), width .45s, height .45s;
-  }
-  .m-search { display: flex; justify-content: space-between; padding: .4em .8em; border-radius: 99em; background: rgba(255, 255, 255, 0.08); color: rgba(241, 236, 248, 0.6); }
-  .m-search kbd { font: inherit; opacity: .7; }
+  .pages button[aria-pressed="true"], .pages button:hover { color: var(--ink); }
+  .pages .ind { position: absolute; z-index: 0; border-radius: .8em; background: var(--glass-solid); box-shadow: inset 0 1px 0 var(--glass-hi); transition: transform .42s var(--glide), width .42s, height .42s; }
+  .m-search { display: flex; justify-content: space-between; padding: .4em .8em; border-radius: 99em; background: var(--glass-soft); color: var(--muted); }
+  .m-search kbd { font: inherit; opacity: .8; }
   .tags { display: grid; gap: .1em; }
-  .tags div { display: grid; grid-template-columns: .7em 1fr auto; align-items: center; gap: .55em; padding: .28em .55em; border-radius: .7em; color: rgba(241, 236, 248, 0.86); }
+  .tags div { display: grid; grid-template-columns: .7em 1fr auto; align-items: center; gap: .55em; padding: .28em .55em; border-radius: 99em; }
   .tags div.sub { padding-left: 1.6em; }
-  .tags div.cur { background: rgba(255, 255, 255, 0.14); color: #fff; }
-  .tags i { width: .62em; height: .62em; border-radius: 50%; background: var(--c); box-shadow: 0 0 .5em var(--c); }
-  .tags b { font-weight: 400; color: rgba(241, 236, 248, 0.5); font-variant-numeric: tabular-nums; }
-  .m-foot { margin-top: auto; display: flex; gap: .5em; color: rgba(241, 236, 248, 0.6); }
-  .m-foot span { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.07); }
+  .tags div.cur { background: var(--glass-solid); }
+  .tags i { width: .62em; height: .62em; border-radius: 50%; background: var(--c); }
+  .tags b { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .m-foot { margin-top: auto; display: flex; gap: .5em; color: var(--muted); }
+  .m-foot span { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; background: var(--glass-soft); }
   .m-foot svg { width: 1em; height: 1em; }
-
-  .m-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.4cqw; min-width: 0; min-height: 0; }
+  .m-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.2cqw; min-width: 0; min-height: 0; }
   .ribbon { display: flex; align-items: center; gap: .4em; padding: .45em .5em; border-radius: 99em; }
-  .ribbon .t { padding: .2em .75em; border-radius: 99em; color: rgba(241, 236, 248, 0.7); }
-  .ribbon .t.on { background: rgba(255, 255, 255, 0.16); color: #fff; }
-  .ribbon .sep { width: 1px; height: 1.2em; background: rgba(255, 255, 255, 0.16); margin: 0 .3em; }
-  .ribbon .ic { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; color: rgba(241, 236, 248, 0.82); font-family: var(--display); font-size: 1.05em; }
+  .ribbon .t { padding: .2em .75em; border-radius: 99em; color: var(--muted); }
+  .ribbon .t.on { background: var(--glass-solid); color: var(--ink); }
+  .ribbon .sep { width: 1px; height: 1.2em; background: var(--glass-line); margin: 0 .3em; }
+  .ribbon .ic { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; font-family: var(--serif); font-size: 1.05em; }
   .ribbon .ic.u { text-decoration: underline; text-underline-offset: .15em; }
   .ribbon .ic svg { width: 1em; height: 1em; }
-  .timer { margin-left: auto; display: flex; align-items: center; gap: .45em; padding: .22em .75em; border-radius: 99em; background: rgba(255, 255, 255, 0.1); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .timer::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #f0a36b; box-shadow: 0 0 .6em #f0a36b; animation: pulse 2s ease-in-out infinite; }
-
-  .view { min-height: 0; animation: glide .45s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes glide { from { opacity: 0; transform: translateY(.8em); } }
+  .timer { margin-left: auto; display: flex; align-items: center; gap: .45em; padding: .22em .75em; border-radius: 99em; background: var(--glass-solid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .timer::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+  .view { min-height: 0; animation: glide .42s var(--glide) both; }
   .sheet {
-    height: 100%; overflow: hidden;
-    background: var(--sheet); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.3em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    padding: 1.6em 2.4em;
+    height: 100%; overflow: hidden; background: var(--sheet); border: 1px solid var(--glass-line); border-radius: 1.3em;
+    box-shadow: inset 0 1px 0 var(--glass-hi); padding: 1.6em 2.4em;
   }
-  .sheet h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 2.2em; line-height: 1.1; color: #fff7ea; }
-  .chips { display: flex; gap: .4em; margin: .7em 0 1em; }
-  .chips span { padding: .1em .65em; border-radius: 99em; background: rgba(159, 214, 181, 0.14); color: #bfe6cd; font-size: .9em; }
-  .chips span + span { background: rgba(185, 179, 238, 0.16); color: #d3cff6; }
-  .sheet p { margin: 0 0 .8em; color: rgba(238, 233, 245, 0.86); max-width: 52ch; }
-  .eq { margin: .2em 0 .9em; text-align: center; font-family: var(--display); font-style: italic; font-size: 1.5em; color: #ffe6bf; }
-  .eq sub { font-size: .6em; }
-  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35em; color: rgba(238, 233, 245, 0.86); }
+  .sheet h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2.2em; line-height: 1.1; }
+  .nchips { display: flex; gap: .4em; margin: .7em 0 1em; }
+  .nchips span { padding: .1em .65em; border-radius: 99em; font-size: .9em; background: color-mix(in srgb, var(--c-blue) 16%, transparent); color: var(--c-blue); }
+  .nchips span + span { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); }
+  .sheet p { margin: 0 0 .8em; font-family: var(--read); font-size: 1.07em; max-width: 52ch; }
+  .eq { margin: .2em 0 .9em; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.5em !important; color: var(--accent); }
+  .eq sub, .eq sup { font-size: .6em; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35em; }
   .checks li { display: flex; align-items: center; gap: .6em; }
-  .checks li::before { content: ""; width: .95em; height: .95em; border-radius: .3em; border: 1.5px solid rgba(255, 255, 255, 0.35); flex: none; }
-  .checks li.y { color: rgba(238, 233, 245, 0.5); text-decoration: line-through; }
-  .checks li.y::before { background: #9fd6b5 no-repeat center / 70% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23142019' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E"); border-color: #9fd6b5; }
-
+  .checks li::before { content: ""; width: .95em; height: .95em; border-radius: .3em; border: 1.5px solid var(--muted); flex: none; }
+  .checks li.y { color: var(--muted); text-decoration: line-through; }
+  .checks li.y::before { background: var(--accent); border-color: var(--accent); }
   .panel { height: 100%; padding: 1.2em 1.4em; display: flex; flex-direction: column; gap: .9em; }
-  .panel h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7em; line-height: 1.1; }
+  .panel h4 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.7em; line-height: 1.1; }
   .week { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 1.9em) 3.2em; align-items: center; gap: .45em .35em; }
-  .week .d { text-align: center; color: rgba(241, 236, 248, 0.55); font-size: .85em; }
-  .week .d.today { color: var(--gold); }
+  .week .d { text-align: center; color: var(--muted); font-size: .85em; }
+  .week .d.today { color: var(--accent); font-weight: 600; }
   .week .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .week .c { width: 1.5em; height: 1.5em; border-radius: 50%; justify-self: center; border: 1.5px solid rgba(255, 255, 255, 0.22); }
-  .week .c.y { background: var(--c); border-color: var(--c); box-shadow: 0 0 .7em color-mix(in srgb, var(--c) 60%, transparent); }
-  .week .tot { text-align: right; color: rgba(241, 236, 248, 0.7); font-variant-numeric: tabular-nums; font-size: .9em; }
-  .big { font-family: var(--display); font-size: 3.6em; line-height: 1; font-variant-numeric: tabular-nums; color: #fff7ea; }
-  .big small { display: block; font-family: var(--ui); font-size: .26em; color: rgba(241, 236, 248, 0.65); margin-top: .3em; }
-  .day { position: relative; height: 2.4em; border-radius: .8em; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+  .week .c { width: 1.5em; height: 1.5em; border-radius: 28%; justify-self: center; border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
+  .week .c.y { background: var(--c); border-color: var(--c); }
+  .week .tot { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9em; }
+  .bigt { font-family: var(--serif); font-size: 3.6em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .bigt small { display: block; font-family: var(--sans); font-size: .26em; color: var(--muted); margin-top: .3em; }
+  .day { position: relative; height: 2.4em; border-radius: .8em; background: var(--glass-soft); overflow: hidden; }
   .day i { position: absolute; top: .35em; bottom: .35em; border-radius: .5em; background: var(--c); opacity: .9; }
-  .hours { display: flex; justify-content: space-between; color: rgba(241, 236, 248, 0.5); font-size: .8em; font-variant-numeric: tabular-nums; margin-top: -.5em; }
+  .hours { display: flex; justify-content: space-between; color: var(--muted); font-size: .8em; font-variant-numeric: tabular-nums; margin-top: -.5em; }
   .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
-  .totals div { padding: .55em .7em; border-radius: .9em; background: rgba(255, 255, 255, 0.07); }
-  .totals div span { display: flex; align-items: center; gap: .4em; color: rgba(241, 236, 248, 0.7); font-size: .9em; }
+  .totals div { padding: .55em .7em; border-radius: .9em; background: var(--glass-soft); }
+  .totals div span { display: flex; align-items: center; gap: .4em; color: var(--muted); font-size: .9em; }
   .totals div span::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--c); }
   .totals div b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .space { position: relative; height: 100%; border-radius: 1.3em; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #241c46 0%, #0c0b1d 70%); border: 1px solid rgba(255, 255, 255, 0.12); }
-  .space svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .space .cap { position: absolute; left: 1em; bottom: .9em; padding: .3em .8em; border-radius: 99em; font-size: .9em; color: rgba(241, 236, 248, 0.85); background: rgba(14, 12, 30, 0.5); border: 1px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  .twinkle { animation: pulse 3s ease-in-out infinite; }
-
+  .map { position: relative; height: 100%; border-radius: 1.3em; overflow: hidden; background: var(--sheet); border: 1px solid var(--glass-line); }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map .cap { position: absolute; left: 1em; bottom: .9em; padding: .3em .8em; border-radius: 99em; font-size: .9em; background: var(--glass-solid); border: 1px solid var(--glass-line); }
   @container (max-width: 560px) {
     .m { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); font-size: 2.9cqw; gap: 2cqw; padding: 2cqw; }
     .m-side { padding: .5em; }
@@ -260,74 +517,81 @@
     .m-search, .tags, .m-foot, .ribbon .t:not(.on), .ribbon .sep, .ribbon .ic { display: none; }
     .sheet { padding: 1.2em 1.4em; }
   }
-  @media (max-width: 640px) { .mock { aspect-ratio: 4 / 5; } }
 
-  /* ── Board ──────────────────────────────────────────────── */
+  /* board */
   .board-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end; margin-bottom: 2.6rem; }
   .stats { display: grid; grid-template-columns: repeat(3, auto); border-radius: 20px; overflow: hidden; }
   .stat { padding: 16px 24px; min-width: 0; }
   .stat + .stat { border-left: 1px solid var(--glass-line); }
-  .stat .k { font-size: .8rem; color: var(--soft); white-space: nowrap; }
-  .stat .v { font-family: var(--display); font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .stat .v small { font-family: var(--ui); font-size: .85rem; color: var(--faint); }
-  .meter { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); margin-top: 8px; overflow: hidden; }
-  .meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #e58e62, var(--gold), #fff1d6); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
-
+  .stat .k { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .stat .v { font-family: var(--serif); font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .v small { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+  .meter { height: 4px; border-radius: 99px; background: var(--glass-line); margin-top: 8px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 1.6s var(--glide); }
   .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
-  .col h3 { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1rem; margin: 0 0 14px; padding: 0 6px; }
-  .col h3 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
-  .col h3 .n { margin-left: auto; color: var(--faint); font-weight: 400; font-size: .88rem; font-variant-numeric: tabular-nums; }
-  .col[data-status="done"] { --c: var(--done); }
-  .col[data-status="in-progress"] { --c: var(--now); }
-  .col[data-status="planned"] { --c: var(--next); }
+  .col h3 { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; margin: 0 0 14px; padding: 0 6px; }
+  .col h3 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .col h3 .n { margin-left: auto; color: var(--muted); font-weight: 400; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .col[data-status="done"] { --c: var(--c-green); }
+  .col[data-status="in-progress"] { --c: var(--accent); }
+  .col[data-status="planned"] { --c: var(--muted); }
   .col[data-status="in-progress"] h3 .dot { animation: pulse 2.2s ease-in-out infinite; }
   .cards { display: grid; gap: 12px; }
-
-  .card { border-radius: 18px; overflow: hidden; transition: border-color .25s, background .25s; }
-  .card:hover { border-color: rgba(255, 255, 255, 0.2); }
-  .card[open] { background: var(--glass-strong); }
-  .card summary { list-style: none; cursor: pointer; padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; border-radius: 18px; }
+  .card { border-radius: 20px; overflow: hidden; transition: border-color .25s, background .25s, transform .3s var(--glide); }
+  .card:hover { transform: translateY(-2px); }
+  .card[open] { background: color-mix(in srgb, var(--glass-card) 60%, var(--thick)); }
+  .card summary { list-style: none; cursor: pointer; padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; border-radius: 20px; }
   .card summary::-webkit-details-marker { display: none; }
   .card summary:focus-visible { outline-offset: -2px; }
-  .card .tag { font-size: .78rem; color: var(--c); }
-  .card .title { font-weight: 500; font-size: 1.06rem; grid-column: 1; line-height: 1.35; }
-  .card .sum { color: var(--soft); font-size: .9rem; grid-column: 1; }
-  .card .count { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: .82rem; color: var(--soft); white-space: nowrap; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
-  .card .chev { width: 14px; height: 14px; transition: transform .3s; opacity: .6; }
+  .card .tag { font-size: .78rem; font-weight: 600; color: var(--c); }
+  :root[data-mode="light"] .col[data-status="planned"] .card .tag { color: color-mix(in srgb, var(--muted) 60%, var(--ink)); }
+  .card .title { font-weight: 600; font-size: 1.06rem; grid-column: 1; line-height: 1.35; }
+  .card .sum { color: var(--muted); font-size: .9rem; grid-column: 1; }
+  :root[data-mode="light"] .card .sum, :root[data-mode="light"] .card li.todo { color: color-mix(in srgb, var(--muted) 70%, var(--ink)); }
+  .card .count { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: .82rem; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .card .chev { width: 14px; height: 14px; transition: transform .3s; opacity: .7; }
   .card[open] .chev { transform: rotate(180deg); }
-  .card .bar { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); margin-top: 10px; overflow: hidden; }
+  .card .bar { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: var(--glass-line); margin-top: 10px; overflow: hidden; }
   .card .bar i { display: block; height: 100%; background: var(--c); border-radius: inherit; }
   .card ul { list-style: none; margin: 0; padding: 0 18px 14px; }
-  .card li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: .9rem; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
-  .card li.todo { color: var(--soft); }
+  .card li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: .9rem; padding: 6px 0; border-top: 1px solid var(--glass-line); }
+  .card li.todo { color: var(--muted); }
   .card li svg { width: 14px; height: 14px; margin-top: 4px; }
-  .card li.ok svg { color: var(--done); }
-  .card li.todo svg { color: var(--faint); }
-  .col .empty { margin: 0; padding: 18px 20px; font-size: .9rem; color: var(--soft); border: 1px dashed var(--glass-line); border-radius: 18px; }
+  .card li.ok svg { color: var(--c-green); }
+  .col .empty { margin: 0; padding: 18px 20px; font-size: .9rem; color: var(--muted); border: 1px dashed var(--glass-line); border-radius: 20px; }
 
-  footer { position: relative; z-index: 2; text-align: center; color: var(--faint); font-size: .85rem; padding-block: 2vh 48px; }
-  footer .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; vertical-align: -10px; margin-right: 8px; background: rgba(40, 46, 58, 0.75); border: 1px solid rgba(255, 255, 255, 0.18); }
-  footer .mark img { width: 26px; height: 26px; }
+  footer { padding-block: 24px 56px; color: var(--muted); font-size: .88rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; text-align: center; }
+  footer .marks { display: inline-flex; gap: 6px; }
+  footer img { width: 30px; height: 30px; display: block; }
 
-  /* ── Language switch ────────────────────────────────────── */
-  .lang {
-    position: fixed; z-index: 10;
-    top: calc(14px + env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px));
-    display: flex; padding: 4px; gap: 2px; border-radius: 999px;
-    animation: fade 1.5s .8s both;
+  /* the page arrives softly as you scroll, where the browser supports it */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(28px); } }
   }
-  .lang button { font-size: .85rem; font-weight: 500; color: var(--soft); background: transparent; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; transition: background .25s, color .25s; }
-  .lang button:hover { color: var(--ink); }
-  .lang button[aria-pressed="true"] { color: #1d1408; background: linear-gradient(180deg, #fbe0b4, var(--gold)); box-shadow: 0 4px 14px rgba(242, 194, 126, 0.3); }
+
   [data-i18n], .board, .stats { transition: opacity .25s; }
   body.switching [data-i18n], body.switching .board, body.switching .stats { opacity: 0; }
 
   @media (max-width: 960px) {
-    .look { grid-template-columns: 1fr; }
-    .board { grid-template-columns: 1fr; }
-    .board-head { grid-template-columns: 1fr; }
+    .look, .board, .board-head { grid-template-columns: 1fr; }
+    .serai { grid-template-columns: 1fr; }
+    .phone-col { justify-self: center; }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
+    :root { --dh: clamp(130px, 22vh, 190px); }
+    .mock { aspect-ratio: 4 / 5; }
+    .prod { width: 168px; }
+    .prod button, .lang button { padding: 6px 8px; font-size: .8rem; }
+    .desert-btn { padding: 5px; }
+    .desert-btn .lbl-d { display: none; }
+    .stop { padding-top: calc(84px + env(safe-area-inset-top, 0px)); align-items: start; }
+    .r-stop .stop-in { padding-top: 4vh; }
+    .sun { --sx: 86%; --sy: calc(100% - var(--dh) * 0.8); --sr: 28px !important; }
+    .phone { width: min(290px, 80vw); }
+    .peek { position: relative; right: auto; bottom: auto; margin-top: 26px; justify-self: start; }
+    .r-stop { align-content: start; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stat:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--glass-line); }
     .stat { padding: 12px 16px; }
@@ -339,123 +603,397 @@
 </style>
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
+  <script>
+  /* The six deserts from the Rimal style guide. Runs first, so the page never flashes the wrong colours. */
+  (function () {
+    var L = ["skyTop","skyBot","ink","muted","accent","accent2","onAccent","sun","d1","d2","d3"];
+    function c(s) { var a = s.split(" "), o = {}; L.forEach(function (k, i) { o[k] = "#" + a[i]; }); return o; }
+    var D = {
+      sandstorm: { name: "Sandstorm", scene: "haze",
+        light: c("EFE3D0 D9C4A4 3A3027 7E6F5E 9A6A44 C4A078 FFF6EA ECD9B6 D8C09A C4A67E A88A64"),
+        night: c("2B241D 6B5642 F2E6D4 BFAE98 E0B98A C9A078 2B241D D9BF94 7D6448 5B4733 3A2D22") },
+      dawn: { name: "Sandstone Dawn", scene: "dunes",
+        light: c("F6EAD3 ECD2A8 3A2A22 7D6A58 B5573A D79A4A FFF7EE F4C985 E6BF8C D79C6A B97A52"),
+        night: c("1F1A2E 5B3F62 FBEEDB C9B5A8 E9B872 D9824F 2A1A12 F6CF94 A8523B 6D3340 3C2240") },
+      dusk: { name: "Dune Dusk", scene: "dunes",
+        light: c("F7E6E0 EBBFAE 3B2430 80606A A24A63 D98A6A FFF3F3 F6C4A8 E8B4A4 D4908C B2687A"),
+        night: c("24183A 8A4A6A FBE8EE CFA9BB F0A4B4 F6C08A 2A1226 F9D2B4 9A4A68 62325A 3A2050") },
+      oasis: { name: "Oasis", scene: "dunes",
+        light: c("F1ECD6 D7DCB4 2A3326 66705A 4D7A5A B8985A F6FFF4 EFE0A6 D8D3A2 B9C490 8AA476"),
+        night: c("15221C 3B5A44 EEF3DC AABB9C C8DC9A E0C27A 13221A EADF9C 4A6A4A 2F4A38 1D3228") },
+      moonlit: { name: "Moonlit Dunes", scene: "moon",
+        light: c("E8EEF4 C4D2E2 1C2A3C 5F7288 3A5F8A 8A9AC0 F2F7FC FDFDF6 CFDBE8 A9BDD4 7F98B8"),
+        night: c("0C1426 25405E E8F0FA 9DB0C8 A8C8F0 D8E4F6 0C1426 F4F6E8 3A5578 243A58 14243C") },
+      salt: { name: "Salt Flat", scene: "flat",
+        light: c("F6F5F1 E4E2DA 2B2B28 77756D 5F7A80 C9A07A FFFFFF F2E6D0 ECEBE4 D6D3C8 BDB9AA"),
+        night: c("1C1D20 35373C EEEDE8 A3A29A A9C3C8 D9B48C 1C1D20 D9CDB8 4A4C50 34363A 232427") }
+    };
+    var ORDER = ["sandstorm", "dawn", "dusk", "oasis", "moonlit", "salt"];
+    function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    function mix(a, b, t) {
+      var x = rgb(a), y = rgb(b);
+      return "#" + x.map(function (v, i) { return ("0" + Math.round(v * (1 - t) + y[i] * t).toString(16)).slice(-2); }).join("");
+    }
+    var root = document.documentElement;
+    var state = { id: "sandstorm", mode: "night", chosenMode: false };
+    try {
+      var sv = localStorage.getItem("rimal-desert"); if (D[sv]) state.id = sv;
+      var sm = localStorage.getItem("rimal-mode"); if (sm === "light" || sm === "night") { state.mode = sm; state.chosenMode = true; }
+    } catch (e) {}
+    if (!state.chosenMode) {
+      var t = root.getAttribute("data-theme");
+      if (t === "light") state.mode = "light";
+      else if (t === "dark") state.mode = "night";
+      else state.mode = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "night";
+    }
+    var listeners = [];
+    function apply() {
+      var d = D[state.id], p = d[state.mode], s = root.style, light = state.mode === "light";
+      s.setProperty("--sky-top", p.skyTop); s.setProperty("--sky-bot", p.skyBot);
+      s.setProperty("--ink", p.ink);
+      // a little darker by day, so small grey text stays easy to read on pale sand
+      s.setProperty("--muted", light ? mix(p.muted, p.ink, 0.3) : p.muted);
+      s.setProperty("--accent", light ? p.accent : p.accent);
+      s.setProperty("--accent-2", p.accent2); s.setProperty("--on-accent", p.onAccent);
+      s.setProperty("--sun", p.sun); s.setProperty("--d1", p.d1); s.setProperty("--d2", p.d2); s.setProperty("--d3", p.d3);
+      s.setProperty("--ground", light ? mix(p.skyTop, p.d1, 0.45) : mix(p.d3, p.skyTop, 0.25));
+      s.setProperty("--stars", light ? "0" : "1");
+      root.setAttribute("data-mode", state.mode);
+      root.setAttribute("data-scene", d.scene);
+      root.setAttribute("data-desert", state.id);
+      var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", p.skyTop);
+      listeners.forEach(function (f) { f(); });
+    }
+    function set(id, mode, remember) {
+      if (id && D[id]) state.id = id;
+      if (mode) { state.mode = mode; state.chosenMode = true; }
+      if (remember !== false) {
+        try { localStorage.setItem("rimal-desert", state.id); if (state.chosenMode) localStorage.setItem("rimal-mode", state.mode); } catch (e) {}
+      }
+      apply();
+    }
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: light)");
+      var onSys = function () { if (!state.chosenMode) { state.mode = mq.matches ? "light" : "night"; apply(); } };
+      if (mq.addEventListener) mq.addEventListener("change", onSys);
+    }
+    window.Desert = { D: D, ORDER: ORDER, state: state, set: set, onChange: function (f) { listeners.push(f); } };
+    apply();
+  })();
+  </script>
 
-  <div class="lang glass" role="group" aria-label="Language / Språk">
-    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
-    <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
-  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-lock-open" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-1"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/></symbol>
+    <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.9 4.9l.7.7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-d" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 15l5-4 4 3 3-2 6 4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></symbol>
+  </svg>
 
-  <header class="hero gutter">
-    <div class="hero-inner" id="heroInner">
-      <div class="orb" id="orb"><img src="logo-g7.svg" alt="" width="130" height="130"></div>
-      <h1>Barycenter</h1>
-      <p class="tagline" data-i18n="tagline">The center everything orbits.</p>
-      <p class="status glass"><span class="now" id="nowOn"></span><span class="test" id="testing" hidden></span></p>
+  <header class="hero" id="top">
+    <div class="scene" aria-hidden="true">
+      <div class="stars" id="stars"></div>
+      <div class="sun" id="sun"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path class="dune" fill="var(--d1)" d="M0 128 C 200 70, 380 76, 560 112 S 900 150, 1100 92 S 1500 62, 1700 108 S 1900 122, 2000 104 V300 H0Z"/><path class="flatland" fill="var(--d1)" d="M0 186 H2000 V300 H0Z"/></svg>
+      </div>
+      <div class="layer l2">
+        <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path class="dune" fill="var(--d2)" d="M0 178 C 160 146, 330 144, 520 180 S 820 196, 980 182 S 1300 124, 1480 150 S 1800 192, 2000 162 V300 H0Z"/><path class="flatland" fill="none" stroke="var(--d2)" stroke-width="2" d="M0 206 C 500 202, 1500 210, 2000 205 M0 228 C 600 222, 1400 232, 2000 226 M0 256 C 400 250, 1600 260, 2000 254"/></svg>
+      </div>
+      <div class="layer l3">
+        <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path class="dune" fill="var(--d3)" d="M0 228 C 220 192, 420 196, 640 236 S 1000 246, 1200 216 S 1560 202, 1760 236 S 1950 232, 2000 222 V300 H0Z"/><path class="flatland" fill="none" stroke="var(--d3)" stroke-width="2" d="M0 240 C 700 236, 1300 244, 2000 238 M0 274 C 500 268, 1500 278, 2000 272"/></svg>
+        <svg class="gate" viewBox="0 0 80 64" aria-hidden="true"><path style="fill:color-mix(in srgb, var(--d3) 45%, var(--accent))" d="M0 64V8H80V64H54V32A14 14 0 0 0 26 32V64Z"/><circle cx="40" cy="47" r="8" fill="var(--sun)"/></svg>
+      </div>
+      <div class="layer l4">
+        <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path fill="var(--ground)" d="M0 282 C 300 262, 700 266, 1000 280 S 1700 268, 2000 274 V300 H0Z"/></svg>
+      </div>
+      <div class="haze"></div>
     </div>
-    <a class="scroll-hint" href="#look" data-i18n-aria="scrollLabel" aria-label="Scroll down">
-      <span data-i18n="scrollHint">A first look</span>
-      <span class="line"></span>
-    </a>
+    <canvas id="sand" aria-hidden="true"></canvas>
+
+    <div class="topbar gutter">
+      <div class="seg prod" role="group" aria-label="Apps" data-i18n-aria="appsLabel">
+        <span class="ind"></span>
+        <button type="button" data-go="0" aria-pressed="true">Rimal</button>
+        <button type="button" data-go="1" aria-pressed="false">Serai</button>
+      </div>
+      <div class="right">
+        <button type="button" class="desert-btn" id="desertBtn" aria-expanded="false" aria-controls="picker">
+          <span class="sw" id="desertSw"></span><span class="lbl-d" id="desertName">Sandstorm</span>
+        </button>
+        <div class="seg lang" role="group" aria-label="Language / Språk">
+          <span class="ind"></span>
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="sv" lang="sv" aria-pressed="false">SV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="picker" id="picker" role="dialog" aria-labelledby="pickerTitle" hidden>
+      <h2 id="pickerTitle" data-i18n="desertTitle">Pick a desert</h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="row">
+        <span data-i18n="timeOfDay">Time of day</span>
+        <div class="seg mode" role="group" aria-label="Day or night" data-i18n-aria="dayNight">
+          <span class="ind"></span>
+          <button type="button" data-mode="light" aria-pressed="false" data-i18n="day">Day</button>
+          <button type="button" data-mode="night" aria-pressed="true" data-i18n="night">Night</button>
+        </div>
+      </div>
+      <p data-i18n="desertNote">These are the six colour schemes of the app. Sandstorm is the default.</p>
+    </div>
+
+    <div class="world" id="world">
+      <section class="stop r-stop gutter" id="rimal" aria-label="Rimal">
+        <div class="stop-in r-copy">
+          <p class="eyebrow" data-i18n="rEyebrow">Notes app for Windows</p>
+          <div class="brand">
+            <img class="app-tile r-tile" src="rimal-icon.svg" alt="Rimal logo: a star over a dune" data-i18n-alt="rLogoAlt" width="124" height="124">
+            <h1>Rimal</h1>
+          </div>
+          <p class="tagline" data-i18n="rTag">A quiet place for your notes, habits and time.</p>
+          <p class="sub" data-i18n="rSub">Barycenter becomes Rimal with version 0.7. Rimal means “sands” in Arabic.</p>
+          <div>
+            <p class="status glass"><span class="now" id="nowOn"></span><span class="test" id="testing" hidden></span></p>
+            <div class="actions">
+              <a class="btn primary" href="#progress"><span data-i18n="toProgress">See what's built</span><svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow-d"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="peek glass" data-go="1">
+          <img src="serai-icon.svg" alt="" width="38" height="38">
+          <span><b>Serai by Rimal</b><small data-i18n="peekSub">Scroll right for the Android app</small></span>
+          <svg class="i arrow"><use href="#i-arrow-r"/></svg>
+        </button>
+      </section>
+
+      <section class="stop gutter" id="serai" aria-label="Serai by Rimal">
+        <div class="stop-in serai">
+          <div>
+            <p class="eyebrow" data-i18n="sEyebrow">App blocker for Android</p>
+            <div class="brand">
+              <img class="app-tile s-tile" src="serai-icon.svg" alt="Serai logo: a gate in a desert wall with a low sun" data-i18n-alt="sLogoAlt" width="96" height="96">
+              <h2 class="h-serai">Serai<span class="by">by Rimal</span></h2>
+            </div>
+            <p class="tagline" data-i18n="sTag">Locks the apps that pull you away, on the hours you choose.</p>
+            <ul class="s-feats">
+              <li><svg class="i"><use href="#i-calendar"/></svg><span data-i18n="sF1">Lockouts on chosen days and hours, or after too much screen time</span></li>
+              <li><svg class="i"><use href="#i-lock"/></svg><span data-i18n="sF2">Block a list of apps, everything except a list, or all but the lock screen</span></li>
+              <li><svg class="i"><use href="#i-shield"/></svg><span data-i18n="sF3">A running lockout can't be turned off or edited, and changing the clock won't end it</span></li>
+              <li><svg class="i"><use href="#i-siren"/></svg><span data-i18n="sF4">Emergency unlock, breaks, hidden notifications and a grey screen</span></li>
+            </ul>
+            <p class="s-next glass"><b data-i18n="sNextB">Coming later:</b> <span data-i18n="sNext">your apps stay locked until the day's habits in Rimal are done.</span></p>
+            <p class="status glass"><span class="now" id="seraiOn"></span></p>
+            <div class="actions">
+              <button type="button" class="btn back" data-go="0"><svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow-l"/></svg><span data-i18n="sBack">Back to Rimal</span></button>
+            </div>
+          </div>
+
+          <div class="phone-col">
+            <div class="phone" id="phone" role="group" aria-label="Drawing of Serai on a phone" data-i18n-aria="phoneLabel">
+              <div class="screen">
+                <svg class="land" viewBox="0 0 90 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
+                  <rect width="90" height="186" fill="url(#pSky)"/>
+                  <g style="opacity:var(--stars)" fill="var(--ink)"><circle cx="12" cy="20" r=".5"/><circle cx="30" cy="12" r=".4"/><circle cx="74" cy="28" r=".5"/><circle cx="52" cy="40" r=".35"/><circle cx="20" cy="54" r=".4"/><circle cx="80" cy="64" r=".35"/></g>
+                  <circle cx="64" cy="118" r="11" fill="var(--sun)" opacity=".9"/>
+                  <path fill="var(--d1)" d="M0 132 C18 120 34 122 50 132 S76 128 90 122 V186 H0Z"/>
+                  <path fill="var(--d2)" d="M0 150 C20 140 40 143 60 152 S80 148 90 146 V186 H0Z"/>
+                  <path fill="var(--d3)" d="M0 168 C28 160 58 162 90 170 V186 H0Z"/>
+                </svg>
+                <div class="ps">
+                  <div class="pbar pg">
+                    <img src="serai-mark.svg" alt="">
+                    <h3 id="pTitle" data-i18n="pLockouts">Lockouts</h3>
+                    <span class="pnew" id="pNew"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="pNew">New</span></span>
+                  </div>
+                  <div class="ppane pg" id="ppane">
+                    <div class="pv" data-pv="home">
+                      <div class="pc on pview">
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pLocked">Locked until 07:00</div></div></div>
+                        <div class="s" data-i18n="pRunningNow">Running now: Evenings. It can't be changed or turned off until it ends.</div>
+                      </div>
+                      <div class="pc on pview" style="animation-delay:.05s">
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pEve">Evenings</div><div class="s" data-i18n="pEveWhen">Every day · 21:30–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                        <div class="x" data-i18n="pEveApps">Blocks Instagram, TikTok and 2 more</div>
+                        <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pRunUntil">Running until 07:00</span></span><span class="chip"><svg class="i"><use href="#i-coffee"/></svg><span data-i18n="pBreak">1 break</span></span><span class="chip"><svg class="i"><use href="#i-contrast"/></svg><span data-i18n="pGrey">Grey screen</span></span></div>
+                      </div>
+                      <div class="pc pview" style="animation-delay:.1s">
+                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-hourglass"/></svg></span><div><div class="t" data-i18n="pScroll">Too much scrolling</div><div class="s" data-i18n="pScrollWhen">Counts all day · Every day</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                        <div class="x" data-i18n="pScrollRule">After 45 min in Instagram and YouTube a day, locks for 1 h</div>
+                        <div class="chips"><span class="chip"><svg class="i"><use href="#i-hourglass"/></svg><span data-i18n="pUsed">12 min of 45 min used</span></span></div>
+                      </div>
+                      <div class="pc pview" style="animation-delay:.15s">
+                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-calendar"/></svg></span><div><div class="t" data-i18n="pExam">Exam week</div><div class="s" data-i18n="pExamWhen">Once · 7 Dec 08:00 – 11 Dec 18:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                        <div class="x" data-i18n="pExamApps">Blocks everything except Anki, Maps and 1 more</div>
+                        <div class="chips"><span class="chip"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="pNext">Next: Mon 08:00</span></span></div>
+                      </div>
+                      <div class="pc pview" style="animation-delay:.2s">
+                        <div class="hd"><span class="itile" style="--c:var(--c-red)"><svg class="i"><use href="#i-siren"/></svg></span><div><div class="t" data-i18n="pEmerg">Emergency unlock</div></div></div>
+                        <div class="s" data-i18n="pEmergTxt">Pauses every lockout for 15 minutes. After that it rests for 7 days.</div>
+                        <span class="pbtn"><svg class="i"><use href="#i-lock-open"/></svg><span data-i18n="pUse">Use emergency unlock</span></span>
+                      </div>
+                    </div>
+
+                    <div class="pv" data-pv="stats" hidden>
+                      <div class="pseg3 pview" style="grid-template-columns:1fr 1fr"><button type="button" aria-pressed="true" tabindex="-1" data-i18n="pToday">Today</button><button type="button" aria-pressed="false" tabindex="-1" data-i18n="pAvg">Daily average</button></div>
+                      <div class="pc pview" style="animation-delay:.05s">
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-chart"/></svg></span><div><div class="t" data-i18n="pScreen">Screen time</div></div></div>
+                        <div class="big-n">2 h 14 min</div>
+                        <div class="s" data-i18n="pScreenAvg">Daily average: 2 h 51 min.</div>
+                        <div class="bars"><i style="height:78%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:84%"></i><i class="today" style="height:52%"></i></div>
+                        <div class="bars-x" id="pDays"></div>
+                      </div>
+                      <div class="two pview" style="animation-delay:.1s">
+                        <div class="pc"><div class="s" data-i18n="pUnlocks">Unlocks</div><div class="big-n">38</div></div>
+                        <div class="pc"><div class="s" data-i18n="pOpens">App opens</div><div class="big-n">112</div></div>
+                      </div>
+                      <div class="pc pview" style="animation-delay:.15s">
+                        <div class="t" data-i18n="pApps">Apps</div>
+                        <div class="arow"><span>Instagram</span><span>41 min</span><span class="bar"><i style="width:100%"></i></span></div>
+                        <div class="arow"><span>YouTube</span><span>33 min</span><span class="bar"><i style="width:80%"></i></span></div>
+                        <div class="arow"><span>Anki</span><span>25 min</span><span class="bar"><i style="width:61%"></i></span></div>
+                        <div class="arow"><span data-i18n="pMaps">Maps</span><span>6 min</span><span class="bar"><i style="width:15%"></i></span></div>
+                      </div>
+                    </div>
+
+                    <div class="pv" data-pv="settings" hidden>
+                      <div class="pc pview">
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-image"/></svg></span><div><div class="t" data-i18n="pLook">Look</div></div></div>
+                        <div class="lbl" data-i18n="pMode">Mode</div>
+                        <div class="pseg3" id="pMode"><button type="button" data-pm="light" aria-pressed="false" data-i18n="day">Day</button><button type="button" data-pm="night" aria-pressed="true" data-i18n="night">Night</button></div>
+                        <div class="lbl" data-i18n="pDesert">Desert</div>
+                        <div class="ptiles" id="pTiles"></div>
+                        <div class="lbl" data-i18n="pStyle">Style</div>
+                        <div class="pseg3" id="pStyle"><button type="button" data-ps="clear" aria-pressed="true">Mirage</button><button type="button" data-ps="solid" aria-pressed="false">Mesa</button></div>
+                      </div>
+                      <div class="about pview" style="animation-delay:.05s">Serai by Rimal · <span class="sv-num">1.0.11</span></div>
+                    </div>
+                  </div>
+                  <div class="pnav pg" id="pnav">
+                    <span class="ind"></span>
+                    <button type="button" data-pv="home" aria-pressed="true"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Lockouts</span></button>
+                    <button type="button" data-pv="stats" aria-pressed="false"><svg class="i"><use href="#i-chart"/></svg><span data-i18n="pStats">Stats</span></button>
+                    <button type="button" data-pv="settings" aria-pressed="false"><svg class="i"><use href="#i-settings"/></svg><span data-i18n="pSettings">Settings</span></button>
+                  </div>
+                </div>
+                <div class="blocked" id="blocked" hidden>
+                  <div class="bcard">
+                    <img src="serai-icon.svg" alt="">
+                    <h3 data-i18n="pBlockedTitle">Instagram is blocked</h3>
+                    <div class="s" data-i18n="pBlockedWhy">Evenings · until 07:00</div>
+                    <span class="go" data-i18n="pHome">Go to home screen</span>
+                    <span class="pbtn" style="justify-self:center"><svg class="i"><use href="#i-siren"/></svg><span data-i18n="pEmerg">Emergency unlock</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn" id="blockBtn" aria-pressed="false"><svg class="i" style="width:16px;height:16px"><use href="#i-lock"/></svg><span id="blockBtnTxt">Show a blocked app</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
   </header>
 
   <section class="band gutter" id="look">
     <div class="wrap look">
-      <div>
-        <h2 data-i18n="lookHeading">A first look at the new style</h2>
-        <p class="lede" data-i18n="lookLede">After 0.6, the whole app gets a new coat of frosted glass. This website already wears it, and the drawing shows how Barycenter itself could look. It's a sketch, so the finished app may differ.</p>
+      <div class="reveal">
+        <h2 class="big" data-i18n="lookHeading">A first look at 0.7</h2>
+        <p class="lede" data-i18n="lookLede">Version 0.7 dresses the whole app in frosted glass over a desert, in the same six colour schemes as this page, and gives it its new name. The first build is being tested now. The drawing is a sketch, so the finished app may differ.</p>
         <ul class="feats">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg><span data-i18n="look1">Glass panels over a picture you pick: dunes at dusk, soft light, mountains or the galaxy</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span data-i18n="look2">Notes, Habits, Time and Graph switch at the top of the sidebar</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg><span data-i18n="look3">Your note stays on a calm, nearly solid sheet, so the text stays sharp</span></li>
+          <li><svg class="i"><use href="#i-image"/></svg><span data-i18n="look1">Glass panels over a desert that changes with the colour scheme</span></li>
+          <li><svg class="i"><use href="#i-grid"/></svg><span data-i18n="look2">Notes, Habits, Time and Graph switch at the top of the sidebar</span></li>
+          <li><svg class="i"><use href="#i-page"/></svg><span data-i18n="look3">Your note stays on a calm, nearly solid sheet, so the text stays sharp</span></li>
         </ul>
-        <p class="hint" data-i18n="lookHint">Try the four buttons at the top of the drawing.</p>
+        <p class="hint" data-i18n="lookHint">Try the four buttons in the drawing, or pick another desert at the top of the page.</p>
       </div>
 
-      <div class="mock" id="mock" role="group" aria-label="Drawing of Barycenter in the glass style" data-i18n-aria="mockLabel">
-        <svg class="dusk" viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#15123a"/><stop offset=".42" stop-color="#3d2b62"/>
-              <stop offset=".66" stop-color="#9a5a72"/><stop offset=".8" stop-color="#e59a74"/><stop offset="1" stop-color="#f7c98e"/>
-            </linearGradient>
-            <radialGradient id="duskSun"><stop offset="0" stop-color="#fff0c8"/><stop offset=".25" stop-color="#ffd59a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
-          </defs>
-          <rect width="160" height="104" fill="url(#duskSky)"/>
-          <g id="duskStars" fill="#fff"></g>
-          <circle cx="114" cy="74" r="22" fill="url(#duskSun)"/>
-          <path d="M0 74 C24 64 50 66 78 75 S128 72 160 64 V104 H0Z" fill="#5a3352"/>
-          <path d="M0 85 C26 77 58 79 94 88 S140 82 160 80 V104 H0Z" fill="#331c38"/>
-          <path d="M0 96 C40 89 92 91 160 97 V104 H0Z" fill="#1a0e22"/>
+      <div class="mock reveal" id="mock" role="group" aria-label="Drawing of Rimal in the desert glass look" data-i18n-aria="mockLabel">
+        <svg class="land" viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
+          <rect width="160" height="104" fill="url(#mSky)"/>
+          <g id="mStars" style="opacity:var(--stars)" fill="var(--ink)"></g>
+          <circle cx="117" cy="56" r="11" fill="var(--sun)" opacity=".9"/>
+          <path fill="var(--d1)" d="M0 72 C24 62 50 64 78 73 S128 70 160 62 V104 H0Z"/>
+          <path fill="var(--d2)" d="M0 84 C26 76 58 78 94 87 S140 81 160 79 V104 H0Z"/>
+          <path fill="var(--d3)" d="M0 96 C40 89 92 91 160 97 V104 H0Z"/>
         </svg>
         <div class="m">
           <aside class="m-side mg">
             <div class="pages" id="pages">
               <span class="ind" id="pagesInd"></span>
-              <button type="button" data-view="notes" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg><span data-i18n="mNotes">Notes</span></button>
-              <button type="button" data-view="habits" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.6L16 9.5"/></svg><span data-i18n="mHabits">Habits</span></button>
-              <button type="button" data-view="time" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="mTime">Time</span></button>
-              <button type="button" data-view="graph" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/></svg><span data-i18n="mGraph">Graph</span></button>
+              <button type="button" data-view="notes" aria-pressed="true"><svg class="i"><use href="#i-page"/></svg><span data-i18n="mNotes">Notes</span></button>
+              <button type="button" data-view="habits" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.6L16 9.5"/></svg><span data-i18n="mHabits">Habits</span></button>
+              <button type="button" data-view="time" aria-pressed="false"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="mTime">Time</span></button>
+              <button type="button" data-view="graph" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l7.6 1M7 8.2l2.2 7.6M16.4 10l-4.6 6.3"/></svg><span data-i18n="mGraph">Graph</span></button>
             </div>
             <div class="m-search"><span data-i18n="mSearch">Search</span><kbd>Ctrl+P</kbd></div>
             <div class="tags">
-              <div style="--c:#c9c2dc"><i></i><span data-i18n="mInbox">Inbox</span><b>4</b></div>
-              <div style="--c:#8fb8ff"><i></i><span data-i18n="mSchool">School</span><b>23</b></div>
-              <div class="sub cur" style="--c:#b3cbff"><i></i><span data-i18n="mPhysics">Physics</span><b>9</b></div>
-              <div style="--c:#9fd6b5"><i></i><span data-i18n="mReading">Reading</span><b>12</b></div>
-              <div style="--c:#f2c27e"><i></i><span data-i18n="mIdeas">Ideas</span><b>7</b></div>
-              <div style="--c:#e69a86"><i></i><span>Barycenter</span><b>15</b></div>
+              <div style="--c:var(--muted)"><i></i><span data-i18n="mInbox">Inbox</span><b>4</b></div>
+              <div style="--c:var(--c-blue)"><i></i><span data-i18n="mSchool">School</span><b>23</b></div>
+              <div class="sub cur" style="--c:var(--c-teal)"><i></i><span data-i18n="mPhysics">Physics</span><b>9</b></div>
+              <div style="--c:var(--c-green)"><i></i><span data-i18n="mReading">Reading</span><b>12</b></div>
+              <div style="--c:var(--c-yellow)"><i></i><span data-i18n="mIdeas">Ideas</span><b>7</b></div>
+              <div style="--c:var(--c-orange)"><i></i><span>Rimal</span><b>15</b></div>
             </div>
             <div class="m-foot">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>
+              <span><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+              <span><svg class="i"><use href="#i-settings"/></svg></span>
             </div>
           </aside>
-
           <div class="m-main">
             <div class="ribbon mg">
               <span class="t on" data-i18n="mHome">Home</span><span class="t" data-i18n="mInsert">Insert</span><span class="t" data-i18n="mView">View</span>
               <span class="sep"></span>
               <span class="ic"><b>B</b></span><span class="ic"><i>I</i></span><span class="ic u">U</span>
-              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
               <span class="timer"><span data-i18n="mDeep">Deep work</span> <span class="clock" data-short="1">0:42</span></span>
             </div>
-
             <div class="view" data-for="notes">
               <article class="sheet">
-                <h3 data-i18n="nTitle">Orbits and the barycenter</h3>
-                <div class="chips"><span>+school/physics</span><span data-i18n="nLink">@Kepler's laws</span></div>
-                <p data-i18n="nP1">Two bodies never circle each other's centres. Both circle a shared point between them, the barycenter. For the Earth and the Moon it lies about 4,700 km from the Earth's centre, still inside the Earth.</p>
-                <p class="eq">r<sub>1</sub> = a · m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>)</p>
-                <p data-i18n="nP2">The heavier the body, the closer the barycenter sits to it.</p>
+                <h3 data-i18n="nTitle">How dunes move</h3>
+                <div class="nchips"><span>+school/physics</span><span data-i18n="nLink">@Wind and erosion</span></div>
+                <p data-i18n="nP1">Wind rolls sand grains up the gentle side of a dune and drops them over the crest. The steep side keeps slipping, so the whole dune creeps forward, a few metres a year.</p>
+                <p class="eq">q = C · (ρ / g) · u<sub>*</sub><sup>3</sup></p>
+                <p data-i18n="nP2">Twice the wind moves about eight times as much sand.</p>
                 <ul class="checks"><li class="y" data-i18n="nT1">Read chapter 4</li><li data-i18n="nT2">Work through problem 4.12</li></ul>
               </article>
             </div>
-
             <div class="view mg panel" data-for="habits" hidden>
               <h4 data-i18n="hTitle">This week</h4>
               <div class="week" id="week"></div>
             </div>
-
             <div class="view mg panel" data-for="time" hidden>
-              <div class="big"><span class="clock">0:42:17</span><small data-i18n="tRunning">Deep work, running</small></div>
+              <div class="bigt"><span class="clock">0:42:17</span><small data-i18n="tRunning">Deep work, running</small></div>
               <div class="day">
-                <i style="--c:#8fb8ff;left:4%;width:21%"></i>
-                <i style="--c:#f2c27e;left:28%;width:18%"></i>
-                <i style="--c:#9fd6b5;left:52%;width:9%"></i>
-                <i style="--c:#f2c27e;left:66%;width:8%"></i>
+                <i style="--c:var(--c-blue);left:4%;width:21%"></i>
+                <i style="--c:var(--accent);left:28%;width:18%"></i>
+                <i style="--c:var(--c-green);left:52%;width:9%"></i>
+                <i style="--c:var(--accent);left:66%;width:8%"></i>
               </div>
               <div class="hours"><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span></div>
               <div class="totals">
-                <div style="--c:#f2c27e"><span data-i18n="mDeep">Deep work</span><b>2 h 40 min</b></div>
-                <div style="--c:#8fb8ff"><span data-i18n="mSchool">School</span><b>2 h 30 min</b></div>
-                <div style="--c:#9fd6b5"><span data-i18n="tTraining">Training</span><b>1 h 05 min</b></div>
+                <div style="--c:var(--accent)"><span data-i18n="mDeep">Deep work</span><b>2 h 40 min</b></div>
+                <div style="--c:var(--c-blue)"><span data-i18n="mSchool">School</span><b>2 h 30 min</b></div>
+                <div style="--c:var(--c-green)"><span data-i18n="tTraining">Training</span><b>1 h 05 min</b></div>
               </div>
             </div>
-
-            <div class="view space" data-for="graph" hidden>
+            <div class="view map" data-for="graph" hidden>
               <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" id="graphSvg" aria-hidden="true"></svg>
-              <span class="cap" data-i18n="gCap">Main tags are planets, notes are stars</span>
+              <span class="cap" data-i18n="gCap">Notes and their links, as a calm map</span>
             </div>
           </div>
         </div>
@@ -465,10 +1003,10 @@
 
   <main class="band gutter" id="progress">
     <div class="wrap">
-      <div class="board-head">
+      <div class="board-head reveal">
         <div>
-          <h2 data-i18n="heading">What's built, and what's next</h2>
-          <p class="lede" data-i18n="lede">Barycenter is a personal notes app for Windows.</p>
+          <h2 class="big" data-i18n="heading">What's built, and what's next</h2>
+          <p class="lede" data-i18n="lede">Rimal is a personal notes app for Windows.</p>
         </div>
         <div class="stats glass" id="stats"></div>
       </div>
@@ -477,79 +1015,146 @@
   </main>
 
   <footer class="gutter">
-    <span class="mark"><img src="logo-g7.svg" alt=""></span>Barycenter. <span id="updated"></span>
+    <div class="wrap">
+      <span class="marks"><img src="rimal-icon-small.svg" alt=""><img src="serai-icon.svg" alt=""></span>
+      <span data-i18n="footer">Rimal and Serai are personal apps, made for one person and not for sale.</span>
+      <span id="updated"></span>
+    </div>
   </footer>
 
   <script src="progress.js"></script>
   <script>
   (function () {
     "use strict";
-    var data = window.BARYCENTER || { milestones: [] };
-    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var data = window.RIMAL || window.BARYCENTER || { milestones: [] };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var Desert = window.Desert;
+    var root = document.documentElement;
+    function $(s, el) { return (el || document).querySelector(s); }
+    function $$(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
 
     /* ── Words on the page, in English and Swedish ─────────── */
     var UI = {
       en: {
-        tagline: "The center everything orbits.",
-        nowOn: "On version", testing: "is being tested",
-        scrollHint: "A first look", scrollLabel: "Scroll down to a first look at the new style",
-        lookHeading: "A first look at the new style",
-        lookLede: "After 0.6, the whole app gets a new coat of frosted glass. This website already wears it, and the drawing shows how Barycenter itself could look. It's a sketch, so the finished app may differ.",
-        look1: "Glass panels over a picture you pick: dunes at dusk, soft light, mountains or the galaxy",
+        appsLabel: "Apps", desertTitle: "Pick a desert", timeOfDay: "Time of day", dayNight: "Day or night",
+        day: "Day", night: "Night",
+        desertNote: "These are the six colour schemes of the app. Sandstorm is the default.",
+        rEyebrow: "Notes app for Windows",
+        rLogoAlt: "Rimal logo: a star over a dune",
+        rTag: "A quiet place for your notes, habits and time.",
+        rSub: "Barycenter becomes Rimal with version 0.7. Rimal means “sands” in Arabic.",
+        nowOn: "On version", testing: "is being tested", toProgress: "See what's built",
+        peekSub: "Scroll right for the Android app",
+        sEyebrow: "App blocker for Android", sLogoAlt: "Serai logo: a gate in a desert wall with a low sun",
+        sTag: "Locks the apps that pull you away, on the hours you choose.",
+        sF1: "Lockouts on chosen days and hours, or after too much screen time",
+        sF2: "Block a list of apps, everything except a list, or all but the lock screen",
+        sF3: "A running lockout can't be turned off or edited, and changing the clock won't end it",
+        sF4: "Emergency unlock, breaks, hidden notifications and a grey screen",
+        sNextB: "Coming later:", sNext: "your apps stay locked until the day's habits in Rimal are done.",
+        sBack: "Back to Rimal", phoneLabel: "Drawing of Serai on a phone",
+        phoneNote: "A drawing of the app. Tap the buttons at the bottom of the phone.",
+        blockShow: "Show a blocked app", blockHide: "Back to the app",
+        pLockouts: "Lockouts", pStats: "Stats", pSettings: "Settings", pUsage: "Usage stats", pNew: "New",
+        pLocked: "Locked until 07:00", pRunningNow: "Running now: Evenings. It can't be changed or turned off until it ends.",
+        pEve: "Evenings", pEveWhen: "Every day · 21:30–07:00", pEveApps: "Blocks Instagram, TikTok and 2 more",
+        pRunUntil: "Running until 07:00", pBreak: "1 break", pGrey: "Grey screen", on: "On", off: "Off",
+        pScroll: "Too much scrolling", pScrollWhen: "Counts all day · Every day",
+        pScrollRule: "After 45 min in Instagram and YouTube a day, locks for 1 h", pUsed: "12 min of 45 min used",
+        pExam: "Exam week", pExamWhen: "Once · 7 Dec 08:00 – 11 Dec 18:00", pExamApps: "Blocks everything except Anki, Maps and 1 more",
+        pNext: "Next: Mon 08:00", pEmerg: "Emergency unlock", pEmergTxt: "Pauses every lockout for 15 minutes. After that it rests for 7 days.",
+        pUse: "Use emergency unlock", pToday: "Today", pAvg: "Daily average", pScreen: "Screen time", pScreenAvg: "Daily average: 2 h 51 min.",
+        pUnlocks: "Unlocks", pOpens: "App opens", pApps: "Apps", pMaps: "Maps",
+        pDays: ["M", "T", "W", "T", "F", "S", "S"],
+        pLook: "Look", pMode: "Mode", pDesert: "Desert", pStyle: "Style",
+        pBlockedTitle: "Instagram is blocked", pBlockedWhy: "Evenings · until 07:00", pHome: "Go to home screen",
+        lookHeading: "A first look at 0.7",
+        lookLede: "Version 0.7 dresses the whole app in frosted glass over a desert, in the same six colour schemes as this page, and gives it its new name. The first build is being tested now. The drawing is a sketch, so the finished app may differ.",
+        look1: "Glass panels over a desert that changes with the colour scheme",
         look2: "Notes, Habits, Time and Graph switch at the top of the sidebar",
         look3: "Your note stays on a calm, nearly solid sheet, so the text stays sharp",
-        lookHint: "Try the four buttons at the top of the drawing.",
-        mockLabel: "Drawing of Barycenter in the glass style",
+        lookHint: "Try the four buttons in the drawing, or pick another desert at the top of the page.",
+        mockLabel: "Drawing of Rimal in the desert glass look",
         mNotes: "Notes", mHabits: "Habits", mTime: "Time", mGraph: "Graph", mSearch: "Search",
         mInbox: "Inbox", mSchool: "School", mPhysics: "Physics", mReading: "Reading", mIdeas: "Ideas",
         mHome: "Home", mInsert: "Insert", mView: "View", mDeep: "Deep work",
-        nTitle: "Orbits and the barycenter",
-        nP1: "Two bodies never circle each other's centres. Both circle a shared point between them, the barycenter. For the Earth and the Moon it lies about 4,700 km from the Earth's centre, still inside the Earth.",
-        nP2: "The heavier the body, the closer the barycenter sits to it.",
-        nLink: "@Kepler's laws", nT1: "Read chapter 4", nT2: "Work through problem 4.12",
+        nTitle: "How dunes move", nLink: "@Wind and erosion",
+        nP1: "Wind rolls sand grains up the gentle side of a dune and drops them over the crest. The steep side keeps slipping, so the whole dune creeps forward, a few metres a year.",
+        nP2: "Twice the wind moves about eight times as much sand.",
+        nT1: "Read chapter 4", nT2: "Work through problem 4.12",
         hTitle: "This week", days: ["M", "T", "W", "T", "F", "S", "S"],
         habits: ["Read 30 min", "Training", "Anki", "Morning routine"],
         tRunning: "Deep work, running", tTraining: "Training",
-        gCap: "Main tags are planets, notes are stars",
+        gCap: "Notes and their links, as a calm map",
         heading: "What's built, and what's next",
-        lede: "Barycenter is a personal notes app for Windows. Every note is a plain markdown file in a folder you choose, grouped with tags and connected with links, and over time the notes form a galaxy. Next to the notes live a habit tracker and a time tracker. This page follows the work, one version at a time.",
+        lede: "Rimal is a personal notes app for Windows. Every note is a plain markdown file in a folder you choose, grouped with tags and connected with links. Next to the notes live a habit tracker and a time tracker. This page follows the work, one version at a time.",
         done: "Done", "in-progress": "In progress", planned: "Planned",
         currentVersion: "Current version", milestonesDone: "Milestones done", featuresBuilt: "Features built",
         of: "of", lastUpdated: "Last updated", emptyCol: "Nothing here right now. The next phase starts soon.",
-        description: "Barycenter is a personal notes app for Windows. Here's what's done and what's next."
+        footer: "Rimal and Serai are personal apps, made for one person and not for sale.",
+        description: "Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app blocker for Android. Here's what's done and what's next."
       },
       sv: {
-        tagline: "Mittpunkten som allt kretsar kring.",
-        nowOn: "Nu på version", testing: "testas just nu",
-        scrollHint: "En första titt", scrollLabel: "Scrolla ner till en första titt på den nya stilen",
-        lookHeading: "En första titt på den nya stilen",
-        lookLede: "Efter 0.6 får hela appen en ny dräkt av frostat glas. Den här webbplatsen bär den redan, och teckningen visar hur Barycenter självt kan komma att se ut. Det är en skiss, så den färdiga appen kan bli annorlunda.",
-        look1: "Glaspaneler över en bild du väljer: dyner i skymningen, mjukt ljus, berg eller galaxen",
+        appsLabel: "Appar", desertTitle: "Välj en öken", timeOfDay: "Tid på dygnet", dayNight: "Dag eller natt",
+        day: "Dag", night: "Natt",
+        desertNote: "Det här är appens sex färgteman. Sandstorm är standard.",
+        rEyebrow: "Anteckningsapp för Windows",
+        rLogoAlt: "Rimals logga: en stjärna över en dyn",
+        rTag: "En lugn plats för dina anteckningar, vanor och din tid.",
+        rSub: "Barycenter byter namn till Rimal i version 0.7. Rimal betyder ”sand” på arabiska.",
+        nowOn: "Nu på version", testing: "testas just nu", toProgress: "Se vad som är byggt",
+        peekSub: "Scrolla åt höger till Android-appen",
+        sEyebrow: "Appblockerare för Android", sLogoAlt: "Serais logga: en port i en ökenmur med en låg sol",
+        sTag: "Låser apparna som drar iväg dig, de timmar du själv väljer.",
+        sF1: "Spärrar vissa dagar och timmar, eller efter för mycket skärmtid",
+        sF2: "Blockera en lista med appar, allt utom en lista, eller allt utom låsskärmen",
+        sF3: "En spärr som pågår går inte att stänga av eller ändra, och att ställa om klockan avslutar den inte",
+        sF4: "Nödupplåsning, pauser, dolda aviseringar och grå skärm",
+        sNextB: "Kommer senare:", sNext: "apparna förblir låsta tills dagens vanor i Rimal är gjorda.",
+        sBack: "Tillbaka till Rimal", phoneLabel: "Teckning av Serai i en telefon",
+        phoneNote: "En teckning av appen. Tryck på knapparna längst ner i telefonen.",
+        blockShow: "Visa en blockerad app", blockHide: "Tillbaka till appen",
+        pLockouts: "Spärrar", pStats: "Statistik", pSettings: "Inställningar", pUsage: "Användning", pNew: "Ny",
+        pLocked: "Låst till 07:00", pRunningNow: "Pågår nu: Kvällar. Den går inte att ändra eller stänga av förrän den är slut.",
+        pEve: "Kvällar", pEveWhen: "Varje dag · 21:30–07:00", pEveApps: "Blockerar Instagram, TikTok och 2 till",
+        pRunUntil: "Pågår till 07:00", pBreak: "1 paus", pGrey: "Grå skärm", on: "På", off: "Av",
+        pScroll: "För mycket scrollande", pScrollWhen: "Räknar hela dagen · Varje dag",
+        pScrollRule: "Efter 45 min i Instagram och YouTube per dag låses de i 1 h", pUsed: "12 min av 45 min använt",
+        pExam: "Tentavecka", pExamWhen: "En gång · 7 dec 08:00 – 11 dec 18:00", pExamApps: "Blockerar allt utom Anki, Kartor och 1 till",
+        pNext: "Nästa: mån 08:00", pEmerg: "Nödupplåsning", pEmergTxt: "Pausar alla spärrar i 15 minuter. Sedan vilar den i 7 dagar.",
+        pUse: "Använd nödupplåsning", pToday: "I dag", pAvg: "Snitt per dag", pScreen: "Skärmtid", pScreenAvg: "Snitt per dag: 2 h 51 min.",
+        pUnlocks: "Upplåsningar", pOpens: "Appöppningar", pApps: "Appar", pMaps: "Kartor",
+        pDays: ["M", "T", "O", "T", "F", "L", "S"],
+        pLook: "Utseende", pMode: "Läge", pDesert: "Öken", pStyle: "Stil",
+        pBlockedTitle: "Instagram är blockerad", pBlockedWhy: "Kvällar · till 07:00", pHome: "Gå till hemskärmen",
+        lookHeading: "En första titt på 0.7",
+        lookLede: "Version 0.7 klär hela appen i frostat glas över en öken, i samma sex färgteman som den här sidan, och ger den sitt nya namn. Den första versionen testas just nu. Teckningen är en skiss, så den färdiga appen kan bli annorlunda.",
+        look1: "Glaspaneler över en öken som skiftar med färgtemat",
         look2: "Anteckningar, Vanor, Tid och Graf byts högst upp i sidofältet",
         look3: "Anteckningen ligger på ett lugnt, nästan täckande blad, så texten förblir skarp",
-        lookHint: "Prova de fyra knapparna högst upp i teckningen.",
-        mockLabel: "Teckning av Barycenter i glasstilen",
+        lookHint: "Prova de fyra knapparna i teckningen, eller välj en annan öken högst upp på sidan.",
+        mockLabel: "Teckning av Rimal i ökenglasstilen",
         mNotes: "Anteckningar", mHabits: "Vanor", mTime: "Tid", mGraph: "Graf", mSearch: "Sök",
         mInbox: "Inkorg", mSchool: "Skola", mPhysics: "Fysik", mReading: "Läsning", mIdeas: "Idéer",
         mHome: "Start", mInsert: "Infoga", mView: "Visa", mDeep: "Djupt arbete",
-        nTitle: "Banor och barycentrum",
-        nP1: "Två kroppar kretsar aldrig kring varandras mittpunkter. Båda kretsar kring en gemensam punkt mellan dem, barycentrum. För jorden och månen ligger den ungefär 4 700 km från jordens mitt, alltså fortfarande inne i jorden.",
-        nP2: "Ju tyngre kroppen är, desto närmare den ligger barycentrum.",
-        nLink: "@Keplers lagar", nT1: "Läs kapitel 4", nT2: "Räkna uppgift 4.12",
+        nTitle: "Hur dyner rör sig", nLink: "@Vind och erosion",
+        nP1: "Vinden rullar sandkorn uppför dynens flacka sida och släpper dem över krönet. Den branta sidan rasar hela tiden, så hela dynen kryper framåt, några meter om året.",
+        nP2: "Dubbelt så stark vind flyttar ungefär åtta gånger så mycket sand.",
+        nT1: "Läs kapitel 4", nT2: "Räkna uppgift 4.12",
         hTitle: "Den här veckan", days: ["M", "T", "O", "T", "F", "L", "S"],
         habits: ["Läsa 30 min", "Träning", "Anki", "Morgonrutin"],
         tRunning: "Djupt arbete, pågår", tTraining: "Träning",
-        gCap: "Huvudtaggar är planeter, anteckningar är stjärnor",
+        gCap: "Anteckningar och deras länkar, som en lugn karta",
         heading: "Det som är byggt, och det som kommer",
-        lede: "Barycenter är en personlig anteckningsapp för Windows. Varje anteckning är en vanlig markdown-fil i en mapp du själv väljer, grupperad med taggar och ihopkopplad med länkar, och med tiden bildar anteckningarna en galax. Bredvid anteckningarna finns en vanespårare och en tidsspårare. Den här sidan följer arbetet, en version i taget.",
+        lede: "Rimal är en personlig anteckningsapp för Windows. Varje anteckning är en vanlig markdown-fil i en mapp du själv väljer, grupperad med taggar och ihopkopplad med länkar. Bredvid anteckningarna finns en vanespårare och en tidsspårare. Den här sidan följer arbetet, en version i taget.",
         done: "Klart", "in-progress": "Pågår", planned: "Planerat",
         currentVersion: "Nuvarande version", milestonesDone: "Klara etapper", featuresBuilt: "Klara funktioner",
         of: "av", lastUpdated: "Senast uppdaterad", emptyCol: "Inget här just nu. Nästa fas börjar snart.",
-        description: "Barycenter är en personlig anteckningsapp för Windows. Här syns vad som är klart och vad som kommer härnäst."
+        footer: "Rimal och Serai är personliga appar, gjorda för en person och inte till salu.",
+        description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows, och Serai är dess appblockerare för Android. Här syns vad som är klart och vad som kommer härnäst."
       }
     };
 
-    // Pick the language: ?lang=sv in the address, then the last choice, then the browser's language
     var lang = "en";
     try {
       var q = new URLSearchParams(location.search).get("lang");
@@ -560,7 +1165,6 @@
       else if (/^sv\b/i.test(navigator.language || "")) lang = "sv";
     } catch (e) {}
 
-    // "English | Svenska" → the part for the current language
     function tr(v) {
       var parts = String(v == null ? "" : v).split(/\s+\|\s+/);
       return (lang === "sv" && parts[1]) ? parts[1].trim() : parts[0].trim();
@@ -571,41 +1175,42 @@
       });
     }
 
+    /* sliding highlight for any .seg group */
+    function placeSeg(seg) {
+      var ind = $(".ind", seg), on = $('button[aria-pressed="true"]', seg);
+      if (!ind || !on || seg.classList.contains("prod")) return;
+      ind.style.width = on.offsetWidth + "px";
+      ind.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)";
+    }
+    function press(group, btn) {
+      $$("button", group).forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+    }
+
     /* ── Board ─────────────────────────────────────────────── */
     var COLS = ["done", "in-progress", "planned"];
     var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
     var RING = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/></svg>';
     var CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>';
-
     function parse(f) {
       var t = String(f).trim();
       var done = /^(✓|✔|\[x\])\s*/i.test(t);
       return { done: done, text: tr(t.replace(/^(✓|✔|\[x\]|\[ \])\s*/i, "")) };
     }
-
     var firstRender = true;
 
     function render() {
       var T = UI[lang];
-      document.documentElement.lang = lang;
-      var md = document.querySelector('meta[name="description"]');
-      if (md) md.setAttribute("content", T.description);
-      [].forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
-        el.textContent = T[el.getAttribute("data-i18n")];
-      });
-      [].forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (el) {
-        el.setAttribute("aria-label", T[el.getAttribute("data-i18n-aria")]);
-      });
-      [].forEach.call(document.querySelectorAll(".lang button"), function (b) {
-        b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
-      });
+      root.lang = lang;
+      var md = $('meta[name="description"]'); if (md) md.setAttribute("content", T.description);
+      $$("[data-i18n]").forEach(function (el) { var v = T[el.getAttribute("data-i18n")]; if (typeof v === "string") el.textContent = v; });
+      $$("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", T[el.getAttribute("data-i18n-aria")]); });
+      $$("[data-i18n-alt]").forEach(function (el) { el.setAttribute("alt", T[el.getAttribute("data-i18n-alt")]); });
+      press($(".lang"), $('.lang button[data-lang="' + lang + '"]'));
 
-      // keep open cards open when the language changes
       var openState = {};
-      [].forEach.call(document.querySelectorAll(".card"), function (c, i) { openState[i] = c.open; });
-
+      $$(".card").forEach(function (c, i) { openState[i] = c.open; });
       var total = 0, totalDone = 0, idx = 0;
-      var board = document.getElementById("board");
+      var board = $("#board");
       board.innerHTML = "";
       COLS.forEach(function (key) {
         var ms = data.milestones.filter(function (m) { return m.status === key; });
@@ -617,12 +1222,12 @@
         ms.forEach(function (m) {
           var feats = (m.features || []).map(parse);
           var d = feats.filter(function (f) { return f.done; }).length;
-          if (m.status === "done") d = feats.length; // a finished milestone counts every feature as done
+          if (m.status === "done") d = feats.length;
           total += feats.length; totalDone += d;
           var pct = feats.length ? Math.round((d / feats.length) * 100) : 0;
           var isOpen = firstRender ? m.status === "in-progress" : !!openState[idx];
           idx++;
-          html += '<details class="card glass"' + (isOpen ? " open" : "") + '><summary>' +
+          html += '<details class="card glass reveal"' + (isOpen ? " open" : "") + '><summary>' +
             '<span class="tag">' + esc(tr(m.version)) + '</span>' +
             '<span class="title">' + esc(tr(m.title)) + '</span>' +
             '<span class="sum">' + esc(tr(m.summary)) + '</span>' +
@@ -632,8 +1237,7 @@
             feats.map(function (f) {
               var ok = f.done || m.status === "done";
               return '<li class="' + (ok ? "ok" : "todo") + '">' + (ok ? CHECK : RING) + '<span>' + esc(f.text) + '</span></li>';
-            }).join("") +
-            '</ul></details>';
+            }).join("") + '</ul></details>';
         });
         el.innerHTML = html + '</div>';
         board.appendChild(el);
@@ -641,20 +1245,26 @@
 
       var pctAll = total ? Math.round((totalDone / total) * 100) : 0;
       var count = function (s) { return data.milestones.filter(function (m) { return m.status === s; }).length; };
-      document.getElementById("stats").innerHTML =
+      $("#stats").innerHTML =
         '<div class="stat"><div class="k">' + esc(T.currentVersion) + '</div><div class="v">' + esc(data.currentVersion || "–") + '</div></div>' +
         '<div class="stat"><div class="k">' + esc(T.milestonesDone) + '</div><div class="v">' + count("done") + ' <small>' + esc(T.of) + ' ' + data.milestones.length + '</small></div></div>' +
         '<div class="stat"><div class="k">' + esc(T.featuresBuilt) + '</div><div class="v">' + totalDone + ' <small>' + esc(T.of) + ' ' + total + '</small></div>' +
-          '<div class="meter"><i id="meter" style="width:' + (firstRender ? 0 : pctAll) + '%"></i></div></div>';
-      if (firstRender) setTimeout(function () { var m = document.getElementById("meter"); if (m) m.style.width = pctAll + "%"; }, 400);
+        '<div class="meter"><i id="meter" style="width:' + (firstRender ? 0 : pctAll) + '%"></i></div></div>';
+      if (firstRender) setTimeout(function () { var m = $("#meter"); if (m) m.style.width = pctAll + "%"; }, 400);
 
-      document.getElementById("nowOn").textContent = data.currentVersion ? T.nowOn + " " + data.currentVersion : "";
-      var testing = document.getElementById("testing");
+      $("#nowOn").textContent = data.currentVersion ? T.nowOn + " " + data.currentVersion : "";
+      var testing = $("#testing");
       testing.hidden = !data.testingVersion;
       testing.textContent = data.testingVersion ? data.testingVersion + " " + T.testing : "";
-      document.getElementById("updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
-
+      var sv = data.seraiVersion || "1.0.11";
+      $("#seraiOn").textContent = T.nowOn + " " + sv;
+      $$(".sv-num").forEach(function (el) { el.textContent = sv; });
+      $("#updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
+      $("#pDays").innerHTML = T.pDays.map(function (d) { return "<span>" + d + "</span>"; }).join("");
+      $("#blockBtnTxt").textContent = $("#blocked").hidden ? T.blockShow : T.blockHide;
       drawWeek(T);
+      $$(".seg").forEach(placeSeg);
+      placeInd();
       firstRender = false;
     }
 
@@ -662,273 +1272,254 @@
       if (next === lang) return;
       lang = next;
       try { localStorage.setItem("barycenter-lang", lang); } catch (e) {}
-      if (reduceMotion) { render(); return; }
+      if (reduce) { render(); return; }
       document.body.classList.add("switching");
       setTimeout(function () { render(); document.body.classList.remove("switching"); }, 250);
     }
-    [].forEach.call(document.querySelectorAll(".lang button"), function (b) {
-      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+    $$(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
+
+    /* ── Desert picker ─────────────────────────────────────── */
+    function tileSVG(id, mode, uid) {
+      var c = Desert.D[id][mode], scene = Desert.D[id].scene, g = "g" + uid + id + mode;
+      var sun = scene === "moon" ? '<circle cx="34" cy="10" r="5.5" fill="' + c.sun + '"/>' :
+        scene === "flat" ? '<circle cx="34" cy="19" r="3" fill="' + c.sun + '"/>' :
+        '<circle cx="35" cy="17" r="4.5" fill="' + c.sun + '"' + (scene === "haze" ? ' opacity=".7"' : "") + '/>';
+      var land = scene === "flat" ?
+        '<rect y="21" width="48" height="11" fill="' + c.d1 + '"/><path d="M0 25h48M0 28.5h48" stroke="' + c.d2 + '" stroke-width=".7"/>' :
+        '<path d="M0 21 C10 16 20 17 30 21 S44 19 48 17 V32 H0Z" fill="' + c.d1 + '"/>' +
+        '<path d="M0 25 C12 21 26 22 36 26 S46 25 48 24 V32 H0Z" fill="' + c.d2 + '"/>' +
+        '<path d="M0 29 C16 26 32 27 48 29 V32 H0Z" fill="' + c.d3 + '"/>';
+      var haze = scene === "haze" ? '<rect width="48" height="32" fill="' + c.skyBot + '" opacity=".26"/>' : "";
+      return '<svg viewBox="0 0 48 32" aria-hidden="true"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.skyTop + '"/><stop offset="1" stop-color="' + c.skyBot + '"/></linearGradient></defs>' +
+        '<rect width="48" height="32" fill="url(#' + g + ')"/>' + sun + land + haze + '</svg>';
+    }
+    function drawTiles() {
+      var st = Desert.state;
+      $("#tiles").innerHTML = Desert.ORDER.map(function (id) {
+        return '<button type="button" class="tile" data-desert="' + id + '" aria-pressed="' + (id === st.id) + '">' + tileSVG(id, st.mode, "t") + '<span>' + Desert.D[id].name + '</span></button>';
+      }).join("");
+      $("#pTiles").innerHTML = Desert.ORDER.map(function (id) {
+        return '<button type="button" data-desert="' + id + '" aria-pressed="' + (id === st.id) + '">' + tileSVG(id, st.mode, "p") + '<span>' + Desert.D[id].name + '</span></button>';
+      }).join("");
+      $("#desertSw").innerHTML = tileSVG(st.id, st.mode, "s");
+      $("#desertName").textContent = Desert.D[st.id].name;
+      press($(".picker .mode"), $('.picker .mode button[data-mode="' + st.mode + '"]'));
+      press($("#pMode"), $('#pMode button[data-pm="' + st.mode + '"]'));
+      placeSeg($(".picker .mode"));
+    }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-desert]");
+      if (t && t.tagName === "BUTTON") Desert.set(t.getAttribute("data-desert"));
+      var m = e.target.closest(".picker .mode button, #pMode button");
+      if (m) Desert.set(null, m.getAttribute("data-mode") || m.getAttribute("data-pm"));
     });
+    Desert.onChange(function () { drawTiles(); sand.recolor(); });
 
-    /* ── The drawing of the glass app ──────────────────────── */
-    // a fixed little random generator, so the drawing looks the same on every visit
+    var picker = $("#picker"), dBtn = $("#desertBtn");
+    function openPicker(open) {
+      picker.hidden = !open;
+      dBtn.setAttribute("aria-expanded", String(open));
+      if (open) { placeSeg($(".picker .mode")); var cur = $('.tile[aria-pressed="true"]'); if (cur) cur.focus(); }
+    }
+    dBtn.addEventListener("click", function (e) { e.stopPropagation(); openPicker(picker.hidden); });
+    document.addEventListener("click", function (e) { if (!e.target.isConnected) return; if (!picker.hidden && !picker.contains(e.target) && e.target !== dBtn) openPicker(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !picker.hidden) { openPicker(false); dBtn.focus(); } });
+
+    /* ── Walking between Rimal and Serai ───────────────────── */
+    var world = $("#world"), hero = $(".hero"), sunEl = $("#sun");
+    function go(i, instant) {
+      world.scrollTo({ left: i * world.clientWidth, behavior: instant || reduce ? "auto" : "smooth" });
+    }
+    $$("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-go")); }); });
+    var lastStop = -1;
+    function onWorld() {
+      var p = world.scrollLeft / Math.max(1, world.scrollWidth - world.clientWidth);
+      p = Math.max(0, Math.min(1, p));
+      hero.style.setProperty("--p", p.toFixed(4));
+      sizeWorld(p);
+      $(".prod").style.setProperty("--p", p.toFixed(4));
+      var stop = p > 0.5 ? 1 : 0;
+      if (stop !== lastStop) {
+        lastStop = stop;
+        press($(".prod"), $('.prod button[data-go="' + stop + '"]'));
+        try { history.replaceState(null, "", stop ? "#serai" : location.pathname + location.search); } catch (e) {}
+      }
+    }
+    world.addEventListener("scroll", onWorld, { passive: true });
+    // the desert grows or shrinks to fit the stop you are walking to
+    var stops = $$(".stop", world);
+    function sizeWorld(p) {
+      var a = stops[0].offsetHeight, b = stops[1].offsetHeight;
+      world.style.height = Math.round(a + (b - a) * p) + "px";
+    }
+    // the sun sinks a little as you scroll down the page
+    function onPage() {
+      var y = window.scrollY || 0;
+      if (y < hero.offsetHeight) sunEl.style.setProperty("--sink", (y * 0.3).toFixed(1));
+    }
+    if (!reduce) window.addEventListener("scroll", onPage, { passive: true });
+
+    /* stars */
+    (function () {
+      var r = seeded(11), html = "";
+      for (var i = 0; i < 46; i++) {
+        html += '<i class="' + (r() > .86 ? "b" : "") + '" style="left:' + (r() * 100).toFixed(2) + '%;top:' + (r() * 100).toFixed(2) + '%;animation-delay:-' + (r() * 5).toFixed(2) + 's;animation-duration:' + (4 + r() * 4).toFixed(1) + 's"></i>';
+      }
+      $("#stars").innerHTML = html;
+      var m = "";
+      for (var j = 0; j < 14; j++) m += '<circle cx="' + (r() * 160).toFixed(1) + '" cy="' + (r() * 50).toFixed(1) + '" r="' + (0.25 + r() * 0.35).toFixed(2) + '"/>';
+      $("#mStars").innerHTML = m;
+    })();
+
+    /* blowing sand: a few hundred grains carried by the wind, near the dunes */
+    var sand = (function () {
+      var cv = $("#sand"), ctx = cv.getContext && cv.getContext("2d"), grains = [], W = 0, H = 0, dpr = 1, col = "#000", run = false, raf = 0, t = 0;
+      function recolor() {
+        var cs = getComputedStyle(root);
+        col = (root.getAttribute("data-mode") === "light" ? cs.getPropertyValue("--d3") : cs.getPropertyValue("--sun")).trim() || "#d9bf94";
+      }
+      function size() {
+        if (!ctx) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = hero.clientWidth; H = hero.clientHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.min(160, Math.round(W / 9));
+        grains = [];
+        for (var i = 0; i < n; i++) grains.push(grain(true));
+      }
+      function grain(anywhere) {
+        var dh = Math.min(H * 0.5, 340);
+        return {
+          x: anywhere ? Math.random() * W : -10 - Math.random() * 80,
+          y: H - Math.pow(Math.random(), 1.6) * dh * 1.15,
+          v: 0.4 + Math.random() * 1.3, s: Math.random() < 0.15 ? 1.8 : 1.1,
+          a: 0.18 + Math.random() * 0.4, ph: Math.random() * 6.28
+        };
+      }
+      function frame() {
+        if (!run) return;
+        t += 0.012;
+        var gust = 0.7 + 0.5 * Math.sin(t * 0.7) + 0.25 * Math.sin(t * 2.3);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = col;
+        for (var i = 0; i < grains.length; i++) {
+          var g = grains[i];
+          g.x += g.v * gust * 1.4;
+          g.y += Math.sin(t * 3 + g.ph) * 0.18 - 0.02 * gust;
+          if (g.x > W + 10) grains[i] = grain(false);
+          ctx.globalAlpha = g.a;
+          ctx.fillRect(g.x, g.y, g.s * (1 + gust * 0.8), g.s * 0.8);
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      function start() { if (run || reduce || !ctx) return; run = true; raf = requestAnimationFrame(frame); }
+      function stop() { run = false; cancelAnimationFrame(raf); }
+      return { size: size, start: start, stop: stop, recolor: recolor };
+    })();
+
+    /* ── The drawing of Rimal ──────────────────────────────── */
     function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-
     function drawWeek(T) {
       var ticks = [[1,1,1,0,1,0,0], [1,0,1,0,1,0,0], [1,1,1,1,1,0,0], [1,1,0,1,1,0,0]];
-      var cols = ["#9fd6b5", "#f2c27e", "#8fb8ff", "#e69a86"];
+      var cols = ["var(--c-green)", "var(--accent)", "var(--c-blue)", "var(--c-orange)"];
       var goals = [7, 3, 7, 5];
-      var html = "<span></span>";
+      var html = '<span></span>';
       T.days.forEach(function (d, i) { html += '<span class="d' + (i === 4 ? " today" : "") + '">' + d + "</span>"; });
-      html += "<span></span>";
+      html += '<span></span>';
       T.habits.forEach(function (h, r) {
-        var n = 0;
         html += '<span class="n">' + esc(h) + "</span>";
-        ticks[r].forEach(function (t, i) { if (t) n++; html += '<span class="c' + (t ? " y" : "") + '" style="--c:' + cols[r] + '"></span>'; });
+        var n = 0;
+        ticks[r].forEach(function (t) { if (t) n++; html += '<span class="c' + (t ? " y" : "") + '" style="--c:' + cols[r] + '"></span>'; });
         html += '<span class="tot">' + n + " / " + goals[r] + "</span>";
       });
-      document.getElementById("week").innerHTML = html;
+      $("#week").innerHTML = html;
     }
-
-    (function stars() {
-      var r = seeded(7), g = document.getElementById("duskStars"), out = "";
-      for (var i = 0; i < 46; i++) {
-        var y = Math.pow(r(), 1.6) * 52;
-        out += '<circle cx="' + (r() * 160).toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.12 + r() * r() * 0.45).toFixed(2) + '" opacity="' + (0.35 + r() * 0.6).toFixed(2) + '"' + (i % 6 === 0 ? ' class="twinkle"' : "") + "/>";
-      }
-      g.innerHTML = out;
-    })();
-
     (function graph() {
-      var r = seeded(11), svg = document.getElementById("graphSvg");
-      var planets = [
-        { x: 62, y: 52, s: 7, c: "#8fb8ff" }, { x: 132, y: 40, s: 5.5, c: "#f2c27e" },
-        { x: 112, y: 86, s: 6, c: "#9fd6b5" }, { x: 160, y: 78, s: 4.5, c: "#e69a86" }
+      var r = seeded(5);
+      var hubs = [
+        { x: 58, y: 52, c: "var(--c-blue)", n: 7 }, { x: 128, y: 40, c: "var(--c-green)", n: 6 },
+        { x: 150, y: 86, c: "var(--accent)", n: 5 }, { x: 88, y: 92, c: "var(--c-yellow)", n: 4 }
       ];
-      var lines = "", dots = "", glow = "";
-      var notes = [];
-      planets.forEach(function (p, pi) {
-        var n = 10 + Math.round(r() * 8);
-        for (var i = 0; i < n; i++) {
-          var a = r() * Math.PI * 2, d = p.s + 4 + r() * 20;
-          var nx = p.x + Math.cos(a) * d, ny = p.y + Math.sin(a) * d * 0.7;
-          notes.push({ x: nx, y: ny, p: pi });
-          lines += '<line x1="' + p.x + '" y1="' + p.y + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + p.c + '" stroke-opacity=".22" stroke-width=".35"/>';
-          dots += '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="' + (0.6 + r() * 0.9).toFixed(2) + '" fill="#f4f1ff"' + (i % 5 === 0 ? ' class="twinkle"' : "") + "/>";
+      var lines = "", dots = "";
+      hubs.forEach(function (h, hi) {
+        for (var k = 0; k < h.n; k++) {
+          var a = r() * 6.28, d = 12 + r() * 14, x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d * .8;
+          lines += '<line x1="' + h.x + '" y1="' + h.y + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+          dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.7" fill="var(--ink)" opacity=".75"/>';
         }
+        if (hi) lines += '<line x1="' + hubs[hi - 1].x + '" y1="' + hubs[hi - 1].y + '" x2="' + h.x + '" y2="' + h.y + '" stroke-dasharray="2 2"/>';
       });
-      for (var k = 0; k < 14; k++) {
-        var a1 = notes[Math.floor(r() * notes.length)], b1 = notes[Math.floor(r() * notes.length)];
-        if (a1.p !== b1.p) lines += '<line x1="' + a1.x.toFixed(1) + '" y1="' + a1.y.toFixed(1) + '" x2="' + b1.x.toFixed(1) + '" y2="' + b1.y.toFixed(1) + '" stroke="#ffffff" stroke-opacity=".14" stroke-width=".3"/>';
-      }
-      var bg = "";
-      for (var s = 0; s < 60; s++) bg += '<circle cx="' + (r() * 200).toFixed(1) + '" cy="' + (r() * 120).toFixed(1) + '" r="' + (0.15 + r() * 0.35).toFixed(2) + '" fill="#fff" opacity="' + (0.2 + r() * 0.4).toFixed(2) + '"/>';
-      planets.forEach(function (p, i) {
-        glow += '<radialGradient id="pg' + i + '"><stop offset="0" stop-color="' + p.c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + p.c + '" stop-opacity="0"/></radialGradient>';
-      });
-      var pl = planets.map(function (p, i) {
-        return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.s * 2.6 + '" fill="url(#pg' + i + ')"/>' +
-          '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.s + '" fill="' + p.c + '"/>' +
-          '<circle cx="' + (p.x - p.s * 0.3) + '" cy="' + (p.y - p.s * 0.35) + '" r="' + p.s * 0.45 + '" fill="#fff" opacity=".28"/>';
-      }).join("");
-      svg.innerHTML = "<defs>" + glow + "</defs>" + bg + lines + dots + pl;
+      var hubDots = hubs.map(function (h) { return '<circle cx="' + h.x + '" cy="' + h.y + '" r="4.6" fill="' + h.c + '"/><circle cx="' + h.x + '" cy="' + h.y + '" r="7.5" fill="none" stroke="' + h.c + '" stroke-opacity=".35"/>'; }).join("");
+      $("#graphSvg").innerHTML = '<g stroke="var(--muted)" stroke-opacity=".45" stroke-width=".6">' + lines + "</g>" + dots + hubDots;
     })();
-
-    var pagesEl = document.getElementById("pages"), ind = document.getElementById("pagesInd");
+    var pagesEl = $("#pages"), indEl = $("#pagesInd");
     function placeInd() {
-      var on = pagesEl.querySelector('[aria-pressed="true"]');
+      var on = $('button[aria-pressed="true"]', pagesEl);
       if (!on) return;
-      ind.style.width = on.offsetWidth + "px";
-      ind.style.height = on.offsetHeight + "px";
-      ind.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+      indEl.style.width = on.offsetWidth + "px"; indEl.style.height = on.offsetHeight + "px";
+      indEl.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
     }
-    [].forEach.call(pagesEl.querySelectorAll("button"), function (b) {
+    $$("button", pagesEl).forEach(function (b) {
       b.addEventListener("click", function () {
         var v = b.getAttribute("data-view");
-        [].forEach.call(pagesEl.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-        [].forEach.call(document.querySelectorAll("#mock .view"), function (el) { el.hidden = el.getAttribute("data-for") !== v; });
+        press(pagesEl, b);
+        $$("#mock .view").forEach(function (el) { el.hidden = el.getAttribute("data-for") !== v; });
         placeInd();
       });
     });
-    if (window.ResizeObserver) new ResizeObserver(placeInd).observe(pagesEl);
-    window.addEventListener("load", placeInd);
-
-    // the drawing's timers tick, like the real small timer
-    var started = Date.now() - (42 * 60 + 17) * 1000;
+    var t0 = Date.now() - (42 * 60 + 17) * 1000;
     function tick() {
-      var s = Math.floor((Date.now() - started) / 1000);
-      var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+      var s = Math.floor((Date.now() - t0) / 1000);
+      var h = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
       var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
-      [].forEach.call(document.querySelectorAll("#mock .clock"), function (c) {
-        c.textContent = c.getAttribute("data-short") ? h + ":" + p2(m) : h + ":" + p2(m) + ":" + p2(sec);
-      });
+      $$("#mock .clock").forEach(function (c) { c.textContent = c.getAttribute("data-short") ? h + ":" + p2(mi) : h + ":" + p2(mi) + ":" + p2(se); });
     }
-    tick();
-    if (!reduceMotion) setInterval(tick, 1000);
+    tick(); setInterval(tick, 1000);
 
+    /* ── The phone ─────────────────────────────────────────── */
+    var pnav = $("#pnav"), phone = $("#phone");
+    var titles = { home: "pLockouts", stats: "pUsage", settings: "pSettings" };
+    $$("button", pnav).forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var v = b.getAttribute("data-pv");
+        press(pnav, b);
+        $(".ind", pnav).style.transform = "translateX(" + (i * 100) + "%)";
+        $$("#ppane .pv").forEach(function (el) { el.hidden = el.getAttribute("data-pv") !== v; });
+        var tt = $("#pTitle"); tt.setAttribute("data-i18n", titles[v]); tt.textContent = UI[lang][titles[v]];
+        $("#pNew").hidden = v !== "home";
+        $("#ppane").scrollTop = 0;
+      });
+    });
+    $$("#pStyle button").forEach(function (b) {
+      b.addEventListener("click", function () { press($("#pStyle"), b); phone.classList.toggle("solid", b.getAttribute("data-ps") === "solid"); });
+    });
+    $("#blockBtn").addEventListener("click", function () {
+      var bl = $("#blocked"), show = bl.hidden;
+      bl.hidden = !show;
+      this.setAttribute("aria-pressed", String(show));
+      $("#blockBtnTxt").textContent = show ? UI[lang].blockHide : UI[lang].blockShow;
+    });
+
+    /* ── Start ─────────────────────────────────────────────── */
+    drawTiles();
     render();
-    placeInd();
-
-    /* ── Sky: night, stars and a warm spiral galaxy ────────── */
-    var canvas = document.getElementById("sky");
-    var ctx = canvas.getContext("2d");
-    var W, H, DPR, stars = [], back = null, disc = null, R = 0;
-
-    function rand(a, b) { return a + Math.random() * (b - a); }
-    function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-
-    // The still parts (night gradient, nebula haze, faint far stars) are painted once
-    function paintBack() {
-      back = document.createElement("canvas");
-      back.width = W * DPR; back.height = H * DPR;
-      var b = back.getContext("2d");
-      b.setTransform(DPR, 0, 0, DPR, 0, 0);
-      var g = b.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#070818"); g.addColorStop(0.6, "#0c0b22"); g.addColorStop(1, "#1a1028");
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-      var clouds = [[0.12, 0.25, 0.5, "92,74,170"], [0.9, 0.35, 0.45, "60,82,170"], [0.78, 0.92, 0.55, "190,104,90"], [0.2, 0.85, 0.4, "120,70,140"]];
-      clouds.forEach(function (c) {
-        var cr = Math.max(W, H) * c[2];
-        var rg = b.createRadialGradient(W * c[0], H * c[1], 0, W * c[0], H * c[1], cr);
-        rg.addColorStop(0, "rgba(" + c[3] + ",0.20)"); rg.addColorStop(1, "rgba(" + c[3] + ",0)");
-        b.fillStyle = rg; b.fillRect(0, 0, W, H);
-      });
-      var n = Math.round(W * H / 2200);
-      for (var i = 0; i < n; i++) {
-        b.fillStyle = "rgba(255,255,255," + rand(0.08, 0.4).toFixed(2) + ")";
-        var s = Math.random() < 0.9 ? 0.7 : 1.2;
-        b.fillRect(Math.random() * W, Math.random() * H, s, s);
-      }
+    sand.recolor(); sand.size();
+    if (location.hash === "#serai") { lastStop = -1; go(1, true); onWorld(); }
+    else onWorld();
+    if (!reduce && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !document.hidden) sand.start(); else sand.stop(); }); }).observe(hero);
+      document.addEventListener("visibilitychange", function () { if (document.hidden) sand.stop(); else if (window.scrollY < hero.offsetHeight) sand.start(); });
     }
-
-    // The galaxy is painted face-on once, then turned and tilted each frame
-    function paintDisc() {
-      R = Math.min(W, H) * (W < 640 ? 0.62 : 0.55);
-      var size = Math.ceil(R * 2 * DPR);
-      disc = document.createElement("canvas");
-      disc.width = disc.height = size;
-      var d = disc.getContext("2d"), c = size / 2, k = size / 2;
-      d.globalCompositeOperation = "lighter";
-      // soft arm light
-      for (var a = 0; a < 3; a++) {
-        for (var j = 0; j < 22; j++) {
-          var dist = 0.12 + j / 22 * 0.85, ang = a * (Math.PI * 2 / 3) + dist * 5.0 + gauss() * 0.12;
-          var x = c + Math.cos(ang) * dist * k, y = c + Math.sin(ang) * dist * k;
-          var rr = k * (0.22 - dist * 0.1);
-          var col = dist < 0.4 ? "240,168,104" : dist < 0.7 ? "214,118,110" : "120,104,210";
-          var g = d.createRadialGradient(x, y, 0, x, y, rr);
-          g.addColorStop(0, "rgba(" + col + ",0.10)"); g.addColorStop(1, "rgba(" + col + ",0)");
-          d.fillStyle = g; d.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-        }
-      }
-      // stars along the arms
-      var n = W < 640 ? 3200 : 7000;
-      for (var i = 0; i < n; i++) {
-        var core = Math.random() < 0.14, dd, an;
-        if (core) { dd = Math.abs(gauss()) * 0.1; an = Math.random() * Math.PI * 2; }
-        else { dd = 0.1 + 0.9 * Math.pow(Math.random(), 0.85); an = (i % 3) * (Math.PI * 2 / 3) + dd * 5.0 + gauss() * (0.3 - dd * 0.12); }
-        var px = c + Math.cos(an) * dd * k, py = c + Math.sin(an) * dd * k;
-        var hue, sat, light;
-        if (dd < 0.15) { hue = rand(32, 42); sat = 90; light = rand(78, 92); }
-        else if (dd < 0.55) { hue = Math.random() < 0.7 ? rand(22, 36) : rand(8, 16); sat = rand(70, 90); light = rand(60, 76); }
-        else { hue = Math.random() < 0.55 ? rand(245, 268) : rand(10, 24); sat = rand(55, 80); light = rand(62, 78); }
-        var sz = (Math.pow(Math.random(), 2.4) * 1.8 + 0.5) * DPR;
-        d.fillStyle = "hsla(" + hue + "," + sat + "%," + light + "%," + rand(0.25, 0.75).toFixed(2) + ")";
-        d.fillRect(px, py, sz, sz);
-      }
-      // glowing core
-      var cg = d.createRadialGradient(c, c, 0, c, c, k * 0.32);
-      cg.addColorStop(0, "rgba(255,240,214,0.85)"); cg.addColorStop(0.25, "rgba(255,206,150,0.35)"); cg.addColorStop(1, "rgba(255,190,130,0)");
-      d.fillStyle = cg; d.fillRect(0, 0, size, size);
-    }
-
-    function build() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W * DPR; canvas.height = H * DPR;
-      paintBack(); paintDisc();
-      stars = [];
-      var n = Math.max(10, Math.round(W * H / 22000));
-      for (var i = 0; i < n; i++) {
-        stars.push({ x: Math.random() * W, y: Math.random() * H, len: rand(1.6, 3.6) + (Math.random() < 0.15 ? 3 : 0),
-          tw: rand(0.4, 1.4), ph: rand(0, 6.28), depth: rand(0.04, 0.2), c: Math.random() < 0.7 ? "255,247,232" : "206,212,255" });
-      }
-    }
-
-    function sparkle(x, y, len) {
-      var w = len * 0.06;
-      ctx.beginPath();
-      ctx.moveTo(x, y - len);
-      ctx.quadraticCurveTo(x + w, y - w, x + len, y);
-      ctx.quadraticCurveTo(x + w, y + w, x, y + len);
-      ctx.quadraticCurveTo(x - w, y + w, x - len, y);
-      ctx.quadraticCurveTo(x - w, y - w, x, y - len);
-      ctx.fill();
-    }
-
-    var scrollY = 0, t0 = performance.now(), galaxyY = 0;
-    var orb = document.getElementById("orb"), heroInner = document.getElementById("heroInner");
-    // The galaxy turns around the logo: the B is its barycenter
-    function findCentre() {
-      var r = orb.getBoundingClientRect();
-      galaxyY = r.height ? r.top + (window.scrollY || 0) + r.height / 2 : H * 0.4;
-    }
-
-    function draw(now) {
-      var t = now - t0;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(back, 0, 0);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-      var k = Math.min(1, scrollY / H);
-      // starts behind the logo, then settles in the middle of the screen behind the glass
-      var cx = W / 2, cy = galaxyY - scrollY + (H * 0.5 - (galaxyY - scrollY)) * Math.min(1, scrollY / (H * 0.8));
-      ctx.save();
-      ctx.globalAlpha = 1 - 0.4 * k;
-      ctx.globalCompositeOperation = "lighter";
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.42);
-      ctx.scale(1, 0.44);
-      ctx.rotate(t * 0.000016);
-      ctx.drawImage(disc, -R, -R, R * 2, R * 2);
-      ctx.restore();
-
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
-        var y = (s.y - scrollY * s.depth) % H; if (y < 0) y += H;
-        var tw = Math.sin(t * 0.001 * s.tw + s.ph);
-        ctx.fillStyle = "rgba(" + s.c + "," + (0.55 + 0.35 * tw).toFixed(3) + ")";
-        sparkle(s.x, y, s.len * (0.85 + 0.15 * tw));
-      }
-      if (!reduceMotion) requestAnimationFrame(draw);
-    }
-
-    function onScroll() {
-      scrollY = window.scrollY || window.pageYOffset;
-      var k = Math.min(1, scrollY / (H * 0.7));
-      heroInner.style.opacity = String(1 - k);
-      heroInner.style.transform = "translateY(" + (scrollY * 0.25) + "px)";
-      if (reduceMotion) draw(performance.now());
-    }
-
-    var resizeTimer, lastW = window.innerWidth;
+    var resizeTimer;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        // phones change the height while scrolling; only rebuild when the width changes or it grows a lot
-        if (window.innerWidth === lastW && Math.abs(window.innerHeight - H) < 160) return;
-        lastW = window.innerWidth;
-        build(); findCentre(); if (reduceMotion) draw(performance.now());
+        go(lastStop > 0 ? 1 : 0, true); onWorld();
+        sand.size(); $$(".seg").forEach(placeSeg); placeInd();
       }, 150);
     });
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    build();
-    findCentre();
-    orb.addEventListener("animationend", findCentre);
-    window.addEventListener("load", findCentre);
-    onScroll();
-    requestAnimationFrame(draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$(".seg").forEach(placeSeg); placeInd(); });
   })();
   </script>
 </body>

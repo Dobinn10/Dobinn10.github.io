@@ -1,5 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-//  Barycenter progress board — THE ONLY FILE YOU NEED TO EDIT
+//  Rimal progress board — THE ONLY FILE YOU NEED TO EDIT
+//  (Rimal was called Barycenter until version 0.7)
 // ─────────────────────────────────────────────────────────────
 //  How to update:
 //   • Move a milestone between columns by changing its `status`:
@@ -11,6 +12,7 @@
 //     released version (shown on the front page and in the board's stats).
 //     `testingVersion` is the build being tested right now; write "" when
 //     nothing is being tested.
+//   • `seraiVersion` is the newest version of Serai, the Android app.
 //   • Swedish: write the Swedish text after a " | " on the same line, e.g.
 //       "✓ Tables you can tab through | Tabeller där Tab hoppar mellan cellerna"
 //     (if there's no " | ", the English text is shown in Swedish too)
@@ -18,10 +20,11 @@
 //  This file is public: list features only, never personal notes.
 // ─────────────────────────────────────────────────────────────
 
-window.BARYCENTER = {
+window.RIMAL = {
   updated: "30 November 2026 | 30 november 2026",
-  currentVersion: "0.5.31",
-  testingVersion: "0.5.33",
+  currentVersion: "0.6.10",
+  testingVersion: "0.7.0",
+  seraiVersion: "1.0.11",
 
   milestones: [
     // ── Done ─────────────────────────────────────────────────
@@ -247,12 +250,11 @@ window.BARYCENTER = {
       ],
     },
 
-    // ── In progress ──────────────────────────────────────────
     {
-      status: "in-progress",
-      version: "v0.5.32–0.5.33 · Before 0.6 | v0.5.32–0.5.33 · Före 0.6",
+      status: "done",
+      version: "v0.5.32–0.5.34 · Before 0.6 | v0.5.32–0.5.34 · Före 0.6",
       title: "Focus mode and small wishes | Fokusläge och små önskemål",
-      summary: "Built and being tested, then released. | Byggt och testas just nu, sedan släpps det.",
+      summary: "A batch of wishes before the big 0.6. Released as 0.5.34. | En omgång önskemål före den stora 0.6. Släppt som 0.5.34.",
       features: [
         "✓ Focus mode: focus rounds and rests, logged as tracked time | Fokusläge: fokusomgångar och pauser, som sparas som registrerad tid",
         "✓ Soft sounds when a round ends, with a volume control | Mjuka ljud när en omgång tar slut, med volymreglage",
@@ -260,83 +262,115 @@ window.BARYCENTER = {
         "✓ The start screen can count down to a goal instead of a life | Startskärmen kan räkna ner till ett mål i stället för ett liv",
         "✓ Habits get descriptions, and a right-click menu | Vanor får beskrivningar och en högerklicksmeny",
         "✓ Faint guide lines in the week, month and year charts | Svaga stödlinjer i diagrammen för vecka, månad och år",
+        "✓ Zoom in on the Time page's day view | Zooma in i dagsvyn på sidan Tid",
         "✓ Ctrl+Z undoes adding or removing a tag or link | Ctrl+Z ångrar när du lägger till eller tar bort en tagg eller länk",
         "✓ Deleting a note goes back to the one you had open before | När du raderar en anteckning går du tillbaka till den du hade öppen innan",
-        "A new logo: a glass B with a steep planet ring | En ny logga: ett B av glas med en brant planetring",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6 · Phase 1 | v0.6 · Fas 1",
+      title: "Templates | Mallar",
+      summary: "Start new notes from ready-made layouts. Released in 0.6.10. | Börja nya anteckningar från färdiga upplägg. Släppt i 0.6.10.",
+      features: [
+        "✓ A Templates folder, and New note from template with Ctrl+Shift+N | En mallmapp, och Ny anteckning från mall med Ctrl+Shift+N",
+        "✓ Starter templates, like a book or a movie review | Färdiga mallar, till exempel för en bok- eller filmrecension",
+        "✓ Placeholders like today's date fill themselves in | Platshållare som dagens datum fylls i av sig själva",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6 · Phase 2 | v0.6 · Fas 2",
+      title: "Note layouts | Anteckningslayouter",
+      summary: "Some notes get a layout of their own. Released in 0.6.10. | Vissa anteckningar får en egen layout. Släppt i 0.6.10.",
+      features: [
+        "✓ Review layout with a cover, a rating, the release date and the genre | Recensionslayout med omslag, betyg, utgivningsdatum och genre",
+        "✓ Person layout for the people in your notes | Personlayout för människorna i dina anteckningar",
+        "✓ Switch a note's layout from the View tab | Byt en antecknings layout från fliken Visa",
+        "✓ Search by layout, type or rating | Sök efter layout, typ eller betyg",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6 · Phase 3 | v0.6 · Fas 3",
+      title: "Card overview | Kortöversikt",
+      summary: "A start screen with tags and notes as cards. Released in 0.6.10. | En startskärm med taggar och anteckningar som kort. Släppt i 0.6.10.",
+      features: [
+        "✓ Tag cards with icon, colour and note count | Taggkort med ikon, färg och antal anteckningar",
+        "✓ Recently edited notes as cards, with a preview | Senast ändrade anteckningar som kort, med förhandsvisning",
+        "✓ A page per tag, with its subtags and sorting | En sida per tagg, med undertaggar och sortering",
+        "✓ Back to the overview with Alt+Home or from the sidebar | Tillbaka till översikten med Alt+Home eller från sidofältet",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6 · Phase 4 | v0.6 · Fas 4",
+      title: "Check-in chart | Diagram över incheckningar",
+      summary: "See how the days add up. Released in 0.6.10. | Se hur dagarna hänger ihop. Släppt i 0.6.10.",
+      features: [
+        "✓ A chart over 7, 30 or 90 days, or dates you pick | Ett diagram över 7, 30 eller 90 dagar, eller datum du väljer",
+        "✓ Track your own metrics in the check-in | Följ dina egna mätvärden i incheckningen",
+        "✓ Switch each line on and off | Slå på och av varje linje",
+        "✓ Coloured dots that show how good a value is | Färgade prickar som visar hur bra ett värde är",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6 · Phase 5 | v0.6 · Fas 5",
+      title: "Tabs and split view | Flikar och delad vy",
+      summary: "Several notes open at once. Released in 0.6.10. | Flera anteckningar öppna samtidigt. Släppt i 0.6.10.",
+      features: [
+        "✓ Open notes as tabs along the top | Öppna anteckningar som flikar längst upp",
+        "✓ Two notes side by side (Ctrl+Shift+K) | Två anteckningar sida vid sida (Ctrl+Shift+K)",
+        "✓ Ctrl+Shift+T reopens a tab you closed | Ctrl+Shift+T öppnar en flik du stängt",
+        "✓ An outline of the note's headings beside it, to jump around | En översikt över anteckningens rubriker bredvid, för att hoppa runt",
+      ],
+    },
+    {
+      status: "done",
+      version: "v0.6.10 · Extras | v0.6.10 · Extra",
+      title: "Backups and quick notes | Säkerhetskopior och snabbanteckningar",
+      summary: "Built on the side and released together with 0.6. | Byggt vid sidan om och släppt tillsammans med 0.6.",
+      features: [
+        "✓ Daily backups to a folder you pick, kept for days, weeks and months | Dagliga säkerhetskopior till en mapp du väljer, sparade i dagar, veckor och månader",
+        "✓ Routine habits with steps, ticked one at a time | Rutinvanor med steg som bockas av ett i taget",
+        "✓ Quick notes from a key that works anywhere in Windows | Snabbanteckningar från en tangent som fungerar överallt i Windows",
+        "✓ Search for notes that still have unticked boxes | Sök efter anteckningar som fortfarande har tomma kryssrutor",
+      ],
+    },
+
+    // ── In progress ──────────────────────────────────────────
+    {
+      status: "in-progress",
+      version: "v0.7 · New look and name | v0.7 · Nytt utseende och namn",
+      title: "Desert glass, and the name Rimal | Ökenglas, och namnet Rimal",
+      summary: "The whole app restyled in the desert look of this website. 0.7.0 is being tested. | Hela appen får ökenutseendet från den här webbplatsen. 0.7.0 testas just nu.",
+      features: [
+        "✓ Six desert colour schemes, each by day and by night | Sex färgteman från öknen, vart och ett för dag och natt",
+        "✓ Frosted glass panels over the desert, or solid ones if you prefer | Frostade glaspaneler över öknen, eller täckande om du hellre vill",
+        "✓ New fonts, and the note on a calm sheet so the text stays sharp | Nya typsnitt, och anteckningen på ett lugnt blad så att texten förblir skarp",
+        "Popups, menus and buttons in the new look | Popuprutor, menyer och knappar i det nya utseendet",
+        "The start screen, Habits and Time in the new look | Startskärmen, Vanor och Tid i det nya utseendet",
+        "Gentle, gliding motion | Mjuka, glidande rörelser",
+        "The new name Rimal and the star-and-dune logo | Det nya namnet Rimal och loggan med stjärnan och dynen",
       ],
     },
 
     // ── Planned ──────────────────────────────────────────────
     {
       status: "planned",
-      version: "v0.6 · Phase 1 | v0.6 · Fas 1",
-      title: "Templates | Mallar",
-      summary: "Start new notes from ready-made layouts. | Börja nya anteckningar från färdiga upplägg.",
+      version: "v0.8 | v0.8",
+      title: "Goals | Mål",
+      summary: "Goals get their own place at the heart of the start screen. | Målen får en egen plats mitt på startskärmen.",
       features: [
-        "Templates folder and Ctrl+Shift+N | Mallmapp och Ctrl+Shift+N",
-        "Starter templates: book, movie, meeting, lecture | Färdiga mallar: bok, film, möte, föreläsning",
-        "The daily check-in becomes a template too | Den dagliga incheckningen blir också en mall",
+        "Goals with deadlines, details and progress | Mål med slutdatum, detaljer och framsteg",
+        "A clear, visual view of them on the start screen | En tydlig, visuell vy över dem på startskärmen",
+        "The time-left countdown moves here | Nedräkningen av tiden som är kvar flyttar hit",
       ],
     },
     {
       status: "planned",
-      version: "v0.6 · Phase 2 | v0.6 · Fas 2",
-      title: "Note views | Anteckningsvyer",
-      summary: "Give some notes a special layout. | Ge vissa anteckningar en egen layout.",
-      features: [
-        "Review view with cover, rating and details | Recensionsvy med omslag, betyg och detaljer",
-        "A third view, maybe for people or projects | En tredje vy, kanske för personer eller projekt",
-      ],
-    },
-    {
-      status: "planned",
-      version: "v0.6 · Phase 3 | v0.6 · Fas 3",
-      title: "Card overview | Kortöversikt",
-      summary: "A new start screen with tags and notes as cards. | En ny startskärm med taggar och anteckningar som kort.",
-      features: [
-        "Tag cards with icon, colour and note count | Taggkort med ikon, färg och antal anteckningar",
-        "Note cards with title, preview, tags and date | Anteckningskort med titel, förhandsvisning, taggar och datum",
-        "A Home button in the sidebar | En hemknapp i sidofältet",
-        "Click a tag card to see its notes, with sorting | Klicka på ett taggkort för att se dess anteckningar, med sortering",
-      ],
-    },
-    {
-      status: "planned",
-      version: "v0.6 · Phase 4 | v0.6 · Fas 4",
-      title: "Check-in charts | Diagram över incheckningar",
-      summary: "See how the days add up. | Se hur dagarna hänger ihop.",
-      features: [
-        "Interactive chart over 7, 30 or 90 days | Interaktivt diagram över 7, 30 eller 90 dagar",
-        "Track your own metrics in the check-in | Följ dina egna mätvärden i incheckningen",
-        "Switch each line on and off | Slå på och av varje linje",
-        "Colours that show how good a value is | Färger som visar hur bra ett värde är",
-      ],
-    },
-    {
-      status: "planned",
-      version: "v0.6 · Phase 5 | v0.6 · Fas 5",
-      title: "Tabs | Flikar",
-      summary: "Several notes open at once. | Flera anteckningar öppna samtidigt.",
-      features: [
-        "Open notes as tabs along the top | Öppna anteckningar som flikar längst upp",
-        "An outline of the note's headings, to jump around | En översikt över anteckningens rubriker, för att hoppa runt",
-      ],
-    },
-    {
-      status: "planned",
-      version: "Between 0.6 and 0.7 · New look | Mellan 0.6 och 0.7 · Nytt utseende",
-      title: "The glass look | Glasutseendet",
-      summary: "The whole app restyled, like this website. | Hela appen får ny stil, som den här webbplatsen.",
-      features: [
-        "Frosted glass panels over a picture you pick | Frostade glaspaneler över en bild du väljer",
-        "Notes, Habits, Time and Graph at the top of the sidebar | Anteckningar, Vanor, Tid och Graf högst upp i sidofältet",
-        "New fonts and gentle, gliding motion | Nya typsnitt och mjuka, glidande rörelser",
-        "The note stays on a calm sheet, so the text stays sharp | Anteckningen ligger kvar på ett lugnt blad, så texten förblir skarp",
-      ],
-    },
-    {
-      status: "planned",
-      version: "v0.7 | v0.7",
+      version: "v0.9 | v0.9",
       title: "Spreadsheets | Kalkylblad",
       summary: "A mini Excel inside your notes, with Notion-style views. | Ett litet Excel i dina anteckningar, med vyer som i Notion.",
       features: [
@@ -345,24 +379,34 @@ window.BARYCENTER = {
         "Several sheets, a formula bar and fill by dragging a corner | Flera blad, ett formelfält och fyll i genom att dra i ett hörn",
         "Column types: text, number, date, dropdown, checkbox, note link | Kolumntyper: text, tal, datum, rullgardinslista, kryssruta, anteckningslänk",
         "Filters, sorting, hidden columns and saved views | Filter, sortering, dolda kolumner och sparade vyer",
-        "Read-only in the note: look and click links | Skrivskyddat i anteckningen: titta och klicka på länkar",
+      ],
+    },
+    {
+      status: "planned",
+      version: "v0.10 | v0.10",
+      title: "Paper notebooks | Pappersanteckningar",
+      summary: "Scanned notebook pages inside your notes. | Skannade anteckningsblock i dina anteckningar.",
+      features: [
+        "Add photos or scans of notebook pages to a note | Lägg till foton eller skanningar av sidor ur ett anteckningsblock i en anteckning",
+        "Flip through them like a book, or open a big view | Bläddra i dem som i en bok, eller öppna en stor vy",
+        "Links that jump straight to a page | Länkar som hoppar direkt till en sida",
       ],
     },
 
-    // ── After 0.7 ──
+    // ── After 0.10 ──
     {
       status: "planned",
-      version: "After 0.7 · Galaxy | Efter 0.7 · Galax",
+      version: "Later · Graph | Senare · Graf",
       title: "The graph | Grafen",
-      summary: "Linked notes form a galaxy you can fly through. | Länkade anteckningar bildar en galax som du kan flyga igenom.",
+      summary: "A calm map of how your notes connect. | En lugn karta över hur dina anteckningar hänger ihop.",
       features: [
-        "2D map of how notes connect | 2D-karta över hur anteckningarna hänger ihop",
-        "3D view where main tags are planets and notes are stars | 3D-vy där huvudtaggar är planeter och anteckningar är stjärnor",
+        "A 2D map of notes and their links that stays still | En 2D-karta över anteckningar och deras länkar som ligger still",
+        "A 3D view to explore | En 3D-vy att utforska",
       ],
     },
     {
       status: "planned",
-      version: "After 0.7 · Canvas | Efter 0.7 · Arbetsyta",
+      version: "Later · Canvas | Senare · Arbetsyta",
       title: "Canvas | Arbetsyta",
       summary: "An endless board for note cards and images. | En oändlig tavla för anteckningskort och bilder.",
       features: [
@@ -372,18 +416,18 @@ window.BARYCENTER = {
     },
     {
       status: "planned",
-      version: "After 0.7 · Home | Efter 0.7 · Hem",
+      version: "Later · Home | Senare · Hem",
       title: "Home screen | Startskärm",
-      summary: "The center everything orbits. | Mittpunkten som allt kretsar kring.",
+      summary: "Your day at a glance. | Din dag på ett ögonkast.",
       features: [
         "Calendar and mail at a glance | Kalender och mejl på ett ögonkast",
-        "Goals with progress bars | Mål med förloppsstaplar",
         "Today's habits and tracked time | Dagens vanor och registrerad tid",
+        "Words written today | Antal ord du skrivit i dag",
       ],
     },
     {
       status: "planned",
-      version: "After 0.7 · Agents | Efter 0.7 · Agenter",
+      version: "Later · Agents | Senare · Agenter",
       title: "AI helpers | AI-assistenter",
       summary: "Helpers that suggest, and you decide. | Assistenter som föreslår, och du bestämmer.",
       features: [
@@ -396,8 +440,18 @@ window.BARYCENTER = {
     },
     {
       status: "planned",
+      version: "Later · With Serai | Senare · Med Serai",
+      title: "Habits that unlock apps | Vanor som låser upp appar",
+      summary: "Serai keeps chosen apps locked until the day's habits are done. | Serai håller valda appar låsta tills dagens vanor är gjorda.",
+      features: [
+        "Serai reads which of today's habits are ticked | Serai ser vilka av dagens vanor som är avbockade",
+        "Habits that tick themselves, starting with Anki | Vanor som bockar av sig själva, först med Anki",
+      ],
+    },
+    {
+      status: "planned",
       version: "Later · Phone | Senare · Mobil",
-      title: "An Android app | En Android-app",
+      title: "Rimal on Android | Rimal på Android",
       summary: "Notes and habits in your pocket, synced with the PC. | Anteckningar och vanor i fickan, synkade med datorn.",
       features: [
         "Read your notes on the phone | Läs dina anteckningar i mobilen",
