@@ -13,6 +13,8 @@
 //     `testingVersion` is the build being tested right now; write "" when
 //     nothing is being tested.
 //   • `seraiVersion` is the newest version of Serai, the Android app.
+//     `seraiWindowsVersion` is the newest version of Serai for Windows;
+//     `seraiWindowsTesting` is true while that version is still being tested.
 //   • Swedish: write the Swedish text after a " | " on the same line, e.g.
 //       "✓ Tables you can tab through | Tabeller där Tab hoppar mellan cellerna"
 //     (if there's no " | ", the English text is shown in Swedish too)
@@ -21,10 +23,12 @@
 // ─────────────────────────────────────────────────────────────
 
 window.RIMAL = {
-  updated: "30 November 2026 | 30 november 2026",
-  currentVersion: "0.6.10",
-  testingVersion: "0.7.0",
-  seraiVersion: "1.0.11",
+  updated: "1 December 2026 | 1 december 2026",
+  currentVersion: "0.7.8",
+  testingVersion: "0.8.2",
+  seraiVersion: "1.0.13",
+  seraiWindowsVersion: "1.2.3",
+  seraiWindowsTesting: true,
 
   milestones: [
     // ── Done ─────────────────────────────────────────────────
@@ -339,29 +343,47 @@ window.RIMAL = {
       ],
     },
 
+    {
+      status: "done",
+      version: "v0.7 · New look and name | v0.7 · Nytt utseende och namn",
+      title: "Desert glass, and the name Rimal | Ökenglas, och namnet Rimal",
+      summary: "The whole app restyled in the desert look of this website, and renamed Rimal. Released as 0.7.8. | Hela appen fick ökenutseendet från den här webbplatsen och bytte namn till Rimal. Släppt som 0.7.8.",
+      features: [
+        "✓ Six desert colour schemes, each by day and by night, with Moonlit Dunes as the default | Sex färgteman från öknen, vart och ett för dag och natt, med Moonlit Dunes som standard",
+        "✓ Frosted glass panels over the desert (Mirage), or solid ones (Mesa) | Frostade glaspaneler över öknen (Mirage), eller täckande (Mesa)",
+        "✓ New fonts in six title and text pairs, and the note on a calm sheet so the text stays sharp | Nya typsnitt i sex par för rubrik och text, och anteckningen på ett lugnt blad så att texten förblir skarp",
+        "✓ Popups, menus, buttons and a new settings box in the new look | Popuprutor, menyer, knappar och en ny inställningsruta i det nya utseendet",
+        "✓ The start screen, Habits and Time in the new look, with a still night sky of your notes | Startskärmen, Vanor och Tid i det nya utseendet, med en stilla natthimmel av dina anteckningar",
+        "✓ Gentle, gliding motion that you can switch off | Mjuka, glidande rörelser som går att stänga av",
+        "✓ The new name Rimal and the star-and-dune logo in moonlit blue | Det nya namnet Rimal och loggan med stjärnan och dynen i månljust blått",
+        "✓ Desert names: Sunrise (check-in), Campfire (journal), Pebble (quick note), Drift (bin) and Sols (the check-in chart) | Ökennamn: Sunrise (incheckning), Campfire (dagbok), Pebble (snabbanteckning), Drift (papperskorg) och Sols (incheckningsdiagrammet)",
+      ],
+    },
+
     // ── In progress ──────────────────────────────────────────
     {
       status: "in-progress",
-      version: "v0.7 · New look and name | v0.7 · Nytt utseende och namn",
-      title: "Desert glass, and the name Rimal | Ökenglas, och namnet Rimal",
-      summary: "The whole app restyled in the desert look of this website. 0.7.0 is being tested. | Hela appen får ökenutseendet från den här webbplatsen. 0.7.0 testas just nu.",
+      version: "v0.8 | v0.8",
+      title: "Sunrise and Sundown | Sunrise och Sundown",
+      summary: "A morning and an evening check-in, a new chart, desert colours and a paper notebook. 0.8.2 is being tested. | En incheckning på morgonen och en på kvällen, ett nytt diagram, ökenfärger och ett pappersblock. 0.8.2 testas just nu.",
       features: [
-        "✓ Six desert colour schemes, each by day and by night | Sex färgteman från öknen, vart och ett för dag och natt",
-        "✓ Frosted glass panels over the desert, or solid ones if you prefer | Frostade glaspaneler över öknen, eller täckande om du hellre vill",
-        "✓ New fonts, and the note on a calm sheet so the text stays sharp | Nya typsnitt, och anteckningen på ett lugnt blad så att texten förblir skarp",
-        "Popups, menus and buttons in the new look | Popuprutor, menyer och knappar i det nya utseendet",
-        "The start screen, Habits and Time in the new look | Startskärmen, Vanor och Tid i det nya utseendet",
-        "Gentle, gliding motion | Mjuka, glidande rörelser",
-        "The new name Rimal and the star-and-dune logo | Det nya namnet Rimal och loggan med stjärnan och dynen",
+        "✓ Every day is a sol: “910 sols left”, “Every sol” | Varje dag är en sol: ”910 sols kvar”, ”Varje sol”",
+        "✓ A window without the Windows title bar, with its own quiet buttons | Ett fönster utan Windows titelrad, med egna lugna knappar",
+        "✓ Sunrise in the morning: sleep and the one thing that would make the sol good | Sunrise på morgonen: sömn och det enda som skulle göra solen bra",
+        "✓ Sundown in the evening, with a reminder: mood, habits and questions | Sundown på kvällen, med en påminnelse: humör, vanor och frågor",
+        "✓ Both on the same sol's Campfire note, as two parts | Båda i samma sols Campfire-anteckning, som två delar",
+        "A new, calmer Sols chart | Ett nytt, lugnare Sols-diagram",
+        "Colours that fit the desert for tags, habits and time | Färger som passar öknen för taggar, vanor och tid",
+        "A paper notebook: scanned pages inside a note that you flip like a book | Ett pappersblock: skannade sidor i en anteckning som du bläddrar i som en bok",
       ],
     },
 
     // ── Planned ──────────────────────────────────────────────
     {
       status: "planned",
-      version: "v0.8 | v0.8",
+      version: "v0.9 | v0.9",
       title: "Goals | Mål",
-      summary: "Goals get their own place at the heart of the start screen. | Målen får en egen plats mitt på startskärmen.",
+      summary: "Goals get their own place at the heart of the start screen. Built on the side while 0.8 is made. | Målen får en egen plats mitt på startskärmen. Byggs vid sidan om medan 0.8 görs.",
       features: [
         "Goals with deadlines, details and progress | Mål med slutdatum, detaljer och framsteg",
         "A clear, visual view of them on the start screen | En tydlig, visuell vy över dem på startskärmen",
@@ -370,7 +392,20 @@ window.RIMAL = {
     },
     {
       status: "planned",
-      version: "v0.9 | v0.9",
+      version: "v0.10 | v0.10",
+      title: "Qanat: flashcards | Qanat: minneskort",
+      summary: "An own page for learning by heart, like Anki but easier to use. | En egen sida för att lära sig utantill, som Anki men enklare att använda.",
+      features: [
+        "Spaced repetition: each card comes back just before you'd forget it | Repetition med mellanrum: varje kort kommer tillbaka precis innan du skulle glömma det",
+        "Paste hundreds of cards at once, for example written by an AI | Klistra in hundratals kort på en gång, till exempel skrivna av en AI",
+        "Make a card from a line in a note, linked back to it | Gör ett kort av en rad i en anteckning, länkat tillbaka till den",
+        "Hide part of a formula or cover parts of a picture | Dölj en del av en formel eller täck delar av en bild",
+        "Bring in old Anki decks | Ta med gamla Anki-kortlekar",
+      ],
+    },
+    {
+      status: "planned",
+      version: "v0.11 | v0.11",
       title: "Spreadsheets | Kalkylblad",
       summary: "A mini Excel inside your notes, with Notion-style views. | Ett litet Excel i dina anteckningar, med vyer som i Notion.",
       features: [
@@ -381,19 +416,8 @@ window.RIMAL = {
         "Filters, sorting, hidden columns and saved views | Filter, sortering, dolda kolumner och sparade vyer",
       ],
     },
-    {
-      status: "planned",
-      version: "v0.10 | v0.10",
-      title: "Paper notebooks | Pappersanteckningar",
-      summary: "Scanned notebook pages inside your notes. | Skannade anteckningsblock i dina anteckningar.",
-      features: [
-        "Add photos or scans of notebook pages to a note | Lägg till foton eller skanningar av sidor ur ett anteckningsblock i en anteckning",
-        "Flip through them like a book, or open a big view | Bläddra i dem som i en bok, eller öppna en stor vy",
-        "Links that jump straight to a page | Länkar som hoppar direkt till en sida",
-      ],
-    },
 
-    // ── After 0.10 ──
+    // ── After 0.11 ──
     {
       status: "planned",
       version: "Later · Graph | Senare · Graf",
