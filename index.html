@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rimal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app blocker for Android. Here's what's done and what's next.">
-<meta name="theme-color" content="#2B241D">
+<meta name="description" content="Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app and website blocker for Android and Windows. Here's what's done and what's next.">
+<meta name="theme-color" content="#0C1426">
 <link rel="icon" type="image/png" href="rimal-icon-256.png">
 <link rel="apple-touch-icon" href="rimal-icon-256.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,26 +17,26 @@
      Rimal stands on the left, Serai's gate waits on the right. Below the dunes the page
      is sand, with the progress board laid on frosted glass. Colours come from the six
      desert schemes of the Rimal style guide; script sets them on :root. */
-  @property --sky-top { syntax: "<color>"; inherits: true; initial-value: #2B241D; }
-  @property --sky-bot { syntax: "<color>"; inherits: true; initial-value: #6B5642; }
-  @property --ink     { syntax: "<color>"; inherits: true; initial-value: #F2E6D4; }
-  @property --muted   { syntax: "<color>"; inherits: true; initial-value: #BFAE98; }
-  @property --accent  { syntax: "<color>"; inherits: true; initial-value: #E0B98A; }
-  @property --accent-2 { syntax: "<color>"; inherits: true; initial-value: #C9A078; }
-  @property --on-accent { syntax: "<color>"; inherits: true; initial-value: #2B241D; }
-  @property --sun     { syntax: "<color>"; inherits: true; initial-value: #D9BF94; }
-  @property --d1      { syntax: "<color>"; inherits: true; initial-value: #7D6448; }
-  @property --d2      { syntax: "<color>"; inherits: true; initial-value: #5B4733; }
-  @property --d3      { syntax: "<color>"; inherits: true; initial-value: #3A2D22; }
-  @property --ground  { syntax: "<color>"; inherits: true; initial-value: #352A21; }
+  @property --sky-top { syntax: "<color>"; inherits: true; initial-value: #0C1426; }
+  @property --sky-bot { syntax: "<color>"; inherits: true; initial-value: #25405E; }
+  @property --ink     { syntax: "<color>"; inherits: true; initial-value: #E8F0FA; }
+  @property --muted   { syntax: "<color>"; inherits: true; initial-value: #9DB0C8; }
+  @property --accent  { syntax: "<color>"; inherits: true; initial-value: #A8C8F0; }
+  @property --accent-2 { syntax: "<color>"; inherits: true; initial-value: #D8E4F6; }
+  @property --on-accent { syntax: "<color>"; inherits: true; initial-value: #0C1426; }
+  @property --sun     { syntax: "<color>"; inherits: true; initial-value: #F4F6E8; }
+  @property --d1      { syntax: "<color>"; inherits: true; initial-value: #3A5578; }
+  @property --d2      { syntax: "<color>"; inherits: true; initial-value: #243A58; }
+  @property --d3      { syntax: "<color>"; inherits: true; initial-value: #14243C; }
+  @property --ground  { syntax: "<color>"; inherits: true; initial-value: #122037; }
   @property --stars   { syntax: "<number>"; inherits: true; initial-value: 1; }
 
   :root {
-    /* Sandstorm by night until the script picks the visitor's desert */
+    /* Moonlit Dunes by night until the script picks the visitor's desert */
     color-scheme: dark;
-    --sky-top: #2B241D; --sky-bot: #6B5642; --ink: #F2E6D4; --muted: #BFAE98;
-    --accent: #E0B98A; --accent-2: #C9A078; --on-accent: #2B241D; --sun: #D9BF94;
-    --d1: #7D6448; --d2: #5B4733; --d3: #3A2D22; --ground: #352A21; --stars: 1;
+    --sky-top: #0C1426; --sky-bot: #25405E; --ink: #E8F0FA; --muted: #9DB0C8;
+    --accent: #A8C8F0; --accent-2: #D8E4F6; --on-accent: #0C1426; --sun: #F4F6E8;
+    --d1: #3A5578; --d2: #243A58; --d3: #14243C; --ground: #122037; --stars: 1;
     --faint: color-mix(in srgb, var(--muted) 72%, transparent);
 
     /* glass by night (style guide §4) */
@@ -405,6 +405,28 @@
   .bcard h3 { margin: .2em 0 0; font-family: var(--serif); font-weight: 400; font-size: 1.7em; line-height: 1.05; }
   .bcard .s { color: var(--muted); font-size: .86em; }
   .bcard .go { width: 100%; justify-content: center; padding: .65em; margin-top: .4em; border-radius: 99em; background: var(--accent); color: var(--on-accent); font-weight: 600; display: flex; }
+  /* the Windows window (Serai for Windows) */
+  .dev { justify-self: center; }
+  .pcwin {
+    container-type: inline-size;
+    position: relative; width: clamp(300px, 29vw, 420px); aspect-ratio: 930 / 1182;
+    border-radius: 16px; overflow: hidden; color: var(--ink);
+    box-shadow: 0 0 0 1px var(--glass-line), 0 40px 70px -30px rgba(0, 0, 0, .7);
+  }
+  .pcwin > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ws { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.6cqw; padding: 1.6cqw; font-size: 3.45cqw; line-height: 1.35; }
+  .wbar { border-radius: 1.3em; padding: .35em .9em .7em; display: grid; gap: .1em; }
+  .wbtns { display: flex; justify-content: flex-end; gap: 1.6em; padding: .25em .1em 0; color: var(--muted); }
+  .wbtns svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .wtitle { display: flex; align-items: center; gap: .55em; }
+  .wtitle img { width: 2em; height: 2em; display: block; }
+  .wtitle h3 { margin: 0; flex: 1; font-family: var(--serif); font-weight: 400; font-size: 1.75em; line-height: 1; }
+  .wnav { grid-template-columns: 1fr 1fr; }
+  .wnav span { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: .4em; padding: .45em .2em; font-size: .86em; color: var(--muted); }
+  .wnav span.on { color: var(--ink); font-weight: 600; }
+  .wnav span svg { width: 1.2em; height: 1.2em; }
+  .wnav .ind { width: calc((100% - .5em) / 2); }
+  .itile.ok { --c: var(--c-green); }
   .phone-note { font-size: .82rem; color: var(--muted); text-align: center; max-width: 30ch; margin: 0; }
 
   /* ── Sections below the dunes ───────────────────────────── */
@@ -590,6 +612,7 @@
     .r-stop .stop-in { padding-top: 4vh; }
     .sun { --sx: 86%; --sy: calc(100% - var(--dh) * 0.8); --sr: 28px !important; }
     .phone { width: min(290px, 80vw); }
+    .pcwin { width: min(340px, 88vw); }
     .peek { position: relative; right: auto; bottom: auto; margin-top: 26px; justify-self: start; }
     .r-stop { align-content: start; }
     .stats { grid-template-columns: 1fr 1fr; }
@@ -635,7 +658,7 @@
       return "#" + x.map(function (v, i) { return ("0" + Math.round(v * (1 - t) + y[i] * t).toString(16)).slice(-2); }).join("");
     }
     var root = document.documentElement;
-    var state = { id: "sandstorm", mode: "night", chosenMode: false };
+    var state = { id: "moonlit", mode: "night", chosenMode: false };
     try {
       var sv = localStorage.getItem("rimal-desert"); if (D[sv]) state.id = sv;
       var sm = localStorage.getItem("rimal-mode"); if (sm === "light" || sm === "night") { state.mode = sm; state.chosenMode = true; }
@@ -689,6 +712,7 @@
     <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/></symbol>
     <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.9 4.9l.7.7"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
@@ -733,7 +757,7 @@
       </div>
       <div class="right">
         <button type="button" class="desert-btn" id="desertBtn" aria-expanded="false" aria-controls="picker">
-          <span class="sw" id="desertSw"></span><span class="lbl-d" id="desertName">Sandstorm</span>
+          <span class="sw" id="desertSw"></span><span class="lbl-d" id="desertName">Moonlit Dunes</span>
         </button>
         <div class="seg lang" role="group" aria-label="Language / Språk">
           <span class="ind"></span>
@@ -754,7 +778,7 @@
           <button type="button" data-mode="night" aria-pressed="true" data-i18n="night">Night</button>
         </div>
       </div>
-      <p data-i18n="desertNote">These are the six colour schemes of the app. Sandstorm is the default.</p>
+      <p data-i18n="desertNote">These are the six colour schemes of the app. Moonlit Dunes is the default.</p>
     </div>
 
     <div class="world" id="world">
@@ -766,7 +790,7 @@
             <h1>Rimal</h1>
           </div>
           <p class="tagline" data-i18n="rTag">A quiet place for your notes, habits and time.</p>
-          <p class="sub" data-i18n="rSub">Barycenter becomes Rimal with version 0.7. Rimal means “sands” in Arabic.</p>
+          <p class="sub" data-i18n="rSub">Barycenter became Rimal with version 0.7. Rimal means “sands” in Arabic.</p>
           <div>
             <p class="status glass"><span class="now" id="nowOn"></span><span class="test" id="testing" hidden></span></p>
             <div class="actions">
@@ -776,7 +800,7 @@
         </div>
         <button type="button" class="peek glass" data-go="1">
           <img src="serai-icon.svg" alt="" width="38" height="38">
-          <span><b>Serai by Rimal</b><small data-i18n="peekSub">Scroll right for the Android app</small></span>
+          <span><b>Serai by Rimal</b><small data-i18n="peekSub">Scroll right: now on Android and Windows</small></span>
           <svg class="i arrow"><use href="#i-arrow-r"/></svg>
         </button>
       </section>
@@ -784,26 +808,32 @@
       <section class="stop gutter" id="serai" aria-label="Serai by Rimal">
         <div class="stop-in serai">
           <div>
-            <p class="eyebrow" data-i18n="sEyebrow">App blocker for Android</p>
+            <p class="eyebrow" data-i18n="sEyebrow">App and website blocker for Android and Windows</p>
             <div class="brand">
               <img class="app-tile s-tile" src="serai-icon.svg" alt="Serai logo: a gate in a desert wall with a low sun" data-i18n-alt="sLogoAlt" width="96" height="96">
               <h2 class="h-serai">Serai<span class="by">by Rimal</span></h2>
             </div>
-            <p class="tagline" data-i18n="sTag">Locks the apps that pull you away, on the hours you choose.</p>
+            <p class="tagline" data-i18n="sTag">Closes the gate on the apps and sites that pull you away, on the hours you choose.</p>
             <ul class="s-feats">
-              <li><svg class="i"><use href="#i-calendar"/></svg><span data-i18n="sF1">Lockouts on chosen days and hours, or after too much screen time</span></li>
-              <li><svg class="i"><use href="#i-lock"/></svg><span data-i18n="sF2">Block a list of apps, everything except a list, or all but the lock screen</span></li>
-              <li><svg class="i"><use href="#i-shield"/></svg><span data-i18n="sF3">A running lockout can't be turned off or edited, and changing the clock won't end it</span></li>
-              <li><svg class="i"><use href="#i-siren"/></svg><span data-i18n="sF4">Emergency unlock, breaks, hidden notifications and a grey screen</span></li>
+              <li><svg class="i"><use href="#i-calendar"/></svg><span data-i18n="sF1">Gates that close on chosen days and hours, once, or after too much screen time</span></li>
+              <li><svg class="i"><use href="#i-lock"/></svg><span data-i18n="sF2">On the phone: block a list of apps, everything except a list, or all but the lock screen</span></li>
+              <li><svg class="i"><use href="#i-monitor"/></svg><span data-i18n="sF5">On Windows: block kinds of websites and single sites in every browser, and close chosen programs</span></li>
+              <li><svg class="i"><use href="#i-shield"/></svg><span data-i18n="sF3">A closed gate can only get stricter, and changing the clock won't open it</span></li>
+              <li><svg class="i"><use href="#i-siren"/></svg><span data-i18n="sF4">Open the gate in an emergency, rests, hidden notifications and a grey screen</span></li>
             </ul>
             <p class="s-next glass"><b data-i18n="sNextB">Coming later:</b> <span data-i18n="sNext">your apps stay locked until the day's habits in Rimal are done.</span></p>
-            <p class="status glass"><span class="now" id="seraiOn"></span></p>
+            <p class="status glass"><span class="now" id="seraiOn"></span><span class="test" id="seraiWin" hidden></span></p>
             <div class="actions">
               <button type="button" class="btn back" data-go="0"><svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow-l"/></svg><span data-i18n="sBack">Back to Rimal</span></button>
             </div>
           </div>
 
           <div class="phone-col">
+            <div class="seg dev" id="dev" role="group" aria-label="Phone or Windows" data-i18n-aria="devLabel">
+              <span class="ind"></span>
+              <button type="button" data-dev="phone" aria-pressed="true" data-i18n="devPhone">Phone</button>
+              <button type="button" data-dev="win" aria-pressed="false">Windows</button>
+            </div>
             <div class="phone" id="phone" role="group" aria-label="Drawing of Serai on a phone" data-i18n-aria="phoneLabel">
               <div class="screen">
                 <svg class="land" viewBox="0 0 90 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -818,23 +848,23 @@
                 <div class="ps">
                   <div class="pbar pg">
                     <img src="serai-mark.svg" alt="">
-                    <h3 id="pTitle" data-i18n="pLockouts">Lockouts</h3>
+                    <h3 id="pTitle" data-i18n="pLockouts">Gates</h3>
                     <span class="pnew" id="pNew"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="pNew">New</span></span>
                   </div>
                   <div class="ppane pg" id="ppane">
                     <div class="pv" data-pv="home">
                       <div class="pc on pview">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pLocked">Locked until 07:00</div></div></div>
-                        <div class="s" data-i18n="pRunningNow">Running now: Evenings. It can't be changed or turned off until it ends.</div>
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pLocked">Closed until 07:00</div></div></div>
+                        <div class="s" data-i18n="pRunningNow">Closed now: Evenings. It can only get stricter until it opens.</div>
                       </div>
                       <div class="pc on pview" style="animation-delay:.05s">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pEve">Evenings</div><div class="s" data-i18n="pEveWhen">Every day · 21:30–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pEve">Evenings</div><div class="s" data-i18n="pEveWhen">Every sol · 21:30–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
                         <div class="x" data-i18n="pEveApps">Blocks Instagram, TikTok and 2 more</div>
-                        <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pRunUntil">Running until 07:00</span></span><span class="chip"><svg class="i"><use href="#i-coffee"/></svg><span data-i18n="pBreak">1 break</span></span><span class="chip"><svg class="i"><use href="#i-contrast"/></svg><span data-i18n="pGrey">Grey screen</span></span></div>
+                        <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pRunUntil">Closed until 07:00</span></span><span class="chip"><svg class="i"><use href="#i-coffee"/></svg><span data-i18n="pBreak">1 rest</span></span><span class="chip"><svg class="i"><use href="#i-contrast"/></svg><span data-i18n="pGrey">Grey screen</span></span></div>
                       </div>
                       <div class="pc pview" style="animation-delay:.1s">
-                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-hourglass"/></svg></span><div><div class="t" data-i18n="pScroll">Too much scrolling</div><div class="s" data-i18n="pScrollWhen">Counts all day · Every day</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                        <div class="x" data-i18n="pScrollRule">After 45 min in Instagram and YouTube a day, locks for 1 h</div>
+                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-hourglass"/></svg></span><div><div class="t" data-i18n="pScroll">Too much scrolling</div><div class="s" data-i18n="pScrollWhen">Counts all sol · Every sol</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                        <div class="x" data-i18n="pScrollRule">After 45 min in Instagram and YouTube in a sol, closes for 1 h</div>
                         <div class="chips"><span class="chip"><svg class="i"><use href="#i-hourglass"/></svg><span data-i18n="pUsed">12 min of 45 min used</span></span></div>
                       </div>
                       <div class="pc pview" style="animation-delay:.15s">
@@ -843,9 +873,9 @@
                         <div class="chips"><span class="chip"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="pNext">Next: Mon 08:00</span></span></div>
                       </div>
                       <div class="pc pview" style="animation-delay:.2s">
-                        <div class="hd"><span class="itile" style="--c:var(--c-red)"><svg class="i"><use href="#i-siren"/></svg></span><div><div class="t" data-i18n="pEmerg">Emergency unlock</div></div></div>
-                        <div class="s" data-i18n="pEmergTxt">Pauses every lockout for 15 minutes. After that it rests for 7 days.</div>
-                        <span class="pbtn"><svg class="i"><use href="#i-lock-open"/></svg><span data-i18n="pUse">Use emergency unlock</span></span>
+                        <div class="hd"><span class="itile" style="--c:var(--c-red)"><svg class="i"><use href="#i-siren"/></svg></span><div><div class="t" data-i18n="pEmerg">Open the gate</div></div></div>
+                        <div class="s" data-i18n="pEmergTxt">Opens every gate for 15 minutes. After that it rests for 7 sols.</div>
+                        <span class="pbtn"><svg class="i"><use href="#i-lock-open"/></svg><span data-i18n="pUse">Open the gate</span></span>
                       </div>
                     </div>
 
@@ -881,12 +911,12 @@
                         <div class="lbl" data-i18n="pStyle">Style</div>
                         <div class="pseg3" id="pStyle"><button type="button" data-ps="clear" aria-pressed="true">Mirage</button><button type="button" data-ps="solid" aria-pressed="false">Mesa</button></div>
                       </div>
-                      <div class="about pview" style="animation-delay:.05s">Serai by Rimal · <span class="sv-num">1.0.11</span></div>
+                      <div class="about pview" style="animation-delay:.05s">Serai by Rimal · <span class="sv-num">1.0.13</span></div>
                     </div>
                   </div>
                   <div class="pnav pg" id="pnav">
                     <span class="ind"></span>
-                    <button type="button" data-pv="home" aria-pressed="true"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Lockouts</span></button>
+                    <button type="button" data-pv="home" aria-pressed="true"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Gates</span></button>
                     <button type="button" data-pv="stats" aria-pressed="false"><svg class="i"><use href="#i-chart"/></svg><span data-i18n="pStats">Stats</span></button>
                     <button type="button" data-pv="settings" aria-pressed="false"><svg class="i"><use href="#i-settings"/></svg><span data-i18n="pSettings">Settings</span></button>
                   </div>
@@ -897,8 +927,58 @@
                     <h3 data-i18n="pBlockedTitle">Instagram is blocked</h3>
                     <div class="s" data-i18n="pBlockedWhy">Evenings · until 07:00</div>
                     <span class="go" data-i18n="pHome">Go to home screen</span>
-                    <span class="pbtn" style="justify-self:center"><svg class="i"><use href="#i-siren"/></svg><span data-i18n="pEmerg">Emergency unlock</span></span>
+                    <span class="pbtn" style="justify-self:center"><svg class="i"><use href="#i-siren"/></svg><span data-i18n="pEmerg">Open the gate</span></span>
                   </div>
+                </div>
+              </div>
+            </div>
+            <div class="pcwin" id="pcwin" role="group" aria-label="Drawing of Serai for Windows" data-i18n-aria="winLabel" hidden>
+              <svg class="land" viewBox="0 0 120 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
+                <rect width="120" height="152" fill="url(#wSky)"/>
+                <g style="opacity:var(--stars)" fill="var(--ink)"><circle cx="14" cy="18" r=".5"/><circle cx="40" cy="10" r=".4"/><circle cx="98" cy="22" r=".5"/><circle cx="70" cy="34" r=".35"/><circle cx="24" cy="46" r=".4"/><circle cx="108" cy="52" r=".35"/></g>
+                <circle cx="86" cy="96" r="12" fill="var(--sun)" opacity=".9"/>
+                <path fill="var(--d1)" d="M0 108 C24 96 46 98 66 108 S100 104 120 98 V152 H0Z"/>
+                <path fill="var(--d2)" d="M0 124 C26 114 54 117 80 126 S108 122 120 120 V152 H0Z"/>
+                <path fill="var(--d3)" d="M0 140 C36 132 78 134 120 142 V152 H0Z"/>
+              </svg>
+              <div class="ws">
+                <div class="wbar pg">
+                  <div class="wbtns" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg><svg viewBox="0 0 10 10"><path d="M.5 .5l9 9M9.5 .5l-9 9"/></svg></div>
+                  <div class="wtitle">
+                    <img src="serai-icon.svg" alt="">
+                    <h3 data-i18n="pLockouts">Gates</h3>
+                    <span class="pnew"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="pNew">New</span></span>
+                  </div>
+                </div>
+                <div class="ppane pg">
+                  <div class="pc pview">
+                    <div class="hd"><span class="itile ok"><svg class="i"><use href="#i-shield"/></svg></span><div><div class="t" data-i18n="wOn">Blocking is on</div><div class="s" data-i18n="wOnTxt">Websites are filtered for every browser and app on this PC.</div></div></div>
+                  </div>
+                  <div class="pc on pview" style="animation-delay:.05s">
+                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="wClosed">Gate closed until 13:05</div></div></div>
+                    <div class="s" data-i18n="wClosedTxt">Closed now: Work hours. Closed gates can only block more until they open.</div>
+                  </div>
+                  <div class="pc on pview" style="animation-delay:.1s">
+                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="wWork">Work hours</div><div class="s" data-i18n="wWorkWhen">Every sol · 10:05–13:05</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                    <div class="x" data-i18n="wWorkWhat">Blocks Social media, Video &amp; streaming and 4 more</div>
+                    <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="wUntil">Closed until 13:05</span></span></div>
+                  </div>
+                  <div class="pc pview" style="animation-delay:.15s">
+                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-shield"/></svg></span><div><div class="t" data-i18n="wAdult">Adult sites</div><div class="s" data-i18n="wAdultWhen">All the time</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                    <div class="x" data-i18n="wAdultWhat">Blocks adult sites, VPN &amp; proxy sites</div>
+                    <div class="chips"><span class="chip"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="wAlways">Always closed</span></span></div>
+                  </div>
+                  <div class="pc pview" style="animation-delay:.2s">
+                    <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-repeat"/></svg></span><div><div class="t" data-i18n="wEve">Evening wind-down</div><div class="s" data-i18n="wEveWhen">Mon–Thu and Sun · 22:00–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
+                    <div class="x" data-i18n="wEveWhat">Blocks Games, Shopping, News and Steam</div>
+                    <div class="chips"><span class="chip"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="wNext">Next: 22:00</span></span></div>
+                  </div>
+                </div>
+                <div class="pnav wnav pg" aria-hidden="true">
+                  <span class="ind"></span>
+                  <span class="on"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Gates</span></span>
+                  <span><svg class="i"><use href="#i-settings"/></svg><span data-i18n="pSettings">Settings</span></span>
                 </div>
               </div>
             </div>
@@ -912,8 +992,8 @@
   <section class="band gutter" id="look">
     <div class="wrap look">
       <div class="reveal">
-        <h2 class="big" data-i18n="lookHeading">A first look at 0.7</h2>
-        <p class="lede" data-i18n="lookLede">Version 0.7 dresses the whole app in frosted glass over a desert, in the same six colour schemes as this page, and gives it its new name. The first build is being tested now. The drawing is a sketch, so the finished app may differ.</p>
+        <h2 class="big" data-i18n="lookHeading">Rimal in desert glass</h2>
+        <p class="lede" data-i18n="lookLede">Since version 0.7 the whole app wears frosted glass over a desert, in the same six colour schemes as this page, under its new name. The drawing is a sketch of the app, not a screenshot.</p>
         <ul class="feats">
           <li><svg class="i"><use href="#i-image"/></svg><span data-i18n="look1">Glass panels over a desert that changes with the colour scheme</span></li>
           <li><svg class="i"><use href="#i-grid"/></svg><span data-i18n="look2">Notes, Habits, Time and Graph switch at the top of the sidebar</span></li>
@@ -1038,38 +1118,45 @@
       en: {
         appsLabel: "Apps", desertTitle: "Pick a desert", timeOfDay: "Time of day", dayNight: "Day or night",
         day: "Day", night: "Night",
-        desertNote: "These are the six colour schemes of the app. Sandstorm is the default.",
+        desertNote: "These are the six colour schemes of the app. Moonlit Dunes is the default.",
         rEyebrow: "Notes app for Windows",
         rLogoAlt: "Rimal logo: a star over a dune",
         rTag: "A quiet place for your notes, habits and time.",
-        rSub: "Barycenter becomes Rimal with version 0.7. Rimal means “sands” in Arabic.",
+        rSub: "Barycenter became Rimal with version 0.7. Rimal means “sands” in Arabic.",
         nowOn: "On version", testing: "is being tested", toProgress: "See what's built",
-        peekSub: "Scroll right for the Android app",
-        sEyebrow: "App blocker for Android", sLogoAlt: "Serai logo: a gate in a desert wall with a low sun",
-        sTag: "Locks the apps that pull you away, on the hours you choose.",
-        sF1: "Lockouts on chosen days and hours, or after too much screen time",
-        sF2: "Block a list of apps, everything except a list, or all but the lock screen",
-        sF3: "A running lockout can't be turned off or edited, and changing the clock won't end it",
-        sF4: "Emergency unlock, breaks, hidden notifications and a grey screen",
+        peekSub: "Scroll right: now on Android and Windows",
+        sEyebrow: "App and website blocker for Android and Windows", sLogoAlt: "Serai logo: a gate in a desert wall with a low sun",
+        sTag: "Closes the gate on the apps and sites that pull you away, on the hours you choose.",
+        sF1: "Gates that close on chosen days and hours, once, or after too much screen time",
+        sF2: "On the phone: block a list of apps, everything except a list, or all but the lock screen",
+        sF5: "On Windows: block kinds of websites and single sites in every browser, and close chosen programs",
+        sF3: "A closed gate can only get stricter, and changing the clock won't open it",
+        sF4: "Open the gate in an emergency, rests, hidden notifications and a grey screen",
         sNextB: "Coming later:", sNext: "your apps stay locked until the day's habits in Rimal are done.",
-        sBack: "Back to Rimal", phoneLabel: "Drawing of Serai on a phone",
+        sBack: "Back to Rimal", phoneLabel: "Drawing of Serai on a phone", winLabel: "Drawing of Serai for Windows",
+        devLabel: "Phone or Windows", devPhone: "Phone", seraiPhone: "Android", seraiWin: "Windows",
         phoneNote: "A drawing of the app. Tap the buttons at the bottom of the phone.",
         blockShow: "Show a blocked app", blockHide: "Back to the app",
-        pLockouts: "Lockouts", pStats: "Stats", pSettings: "Settings", pUsage: "Usage stats", pNew: "New",
-        pLocked: "Locked until 07:00", pRunningNow: "Running now: Evenings. It can't be changed or turned off until it ends.",
-        pEve: "Evenings", pEveWhen: "Every day · 21:30–07:00", pEveApps: "Blocks Instagram, TikTok and 2 more",
-        pRunUntil: "Running until 07:00", pBreak: "1 break", pGrey: "Grey screen", on: "On", off: "Off",
-        pScroll: "Too much scrolling", pScrollWhen: "Counts all day · Every day",
-        pScrollRule: "After 45 min in Instagram and YouTube a day, locks for 1 h", pUsed: "12 min of 45 min used",
+        pLockouts: "Gates", pStats: "Stats", pSettings: "Settings", pUsage: "Usage stats", pNew: "New",
+        pLocked: "Closed until 07:00", pRunningNow: "Closed now: Evenings. It can only get stricter until it opens.",
+        pEve: "Evenings", pEveWhen: "Every sol · 21:30–07:00", pEveApps: "Blocks Instagram, TikTok and 2 more",
+        pRunUntil: "Closed until 07:00", pBreak: "1 rest", pGrey: "Grey screen", on: "On", off: "Off",
+        pScroll: "Too much scrolling", pScrollWhen: "Counts all sol · Every sol",
+        pScrollRule: "After 45 min in Instagram and YouTube in a sol, closes for 1 h", pUsed: "12 min of 45 min used",
         pExam: "Exam week", pExamWhen: "Once · 7 Dec 08:00 – 11 Dec 18:00", pExamApps: "Blocks everything except Anki, Maps and 1 more",
-        pNext: "Next: Mon 08:00", pEmerg: "Emergency unlock", pEmergTxt: "Pauses every lockout for 15 minutes. After that it rests for 7 days.",
-        pUse: "Use emergency unlock", pToday: "Today", pAvg: "Daily average", pScreen: "Screen time", pScreenAvg: "Daily average: 2 h 51 min.",
+        pNext: "Next: Mon 08:00", pEmerg: "Open the gate", pEmergTxt: "Opens every gate for 15 minutes. After that it rests for 7 sols.",
+        pUse: "Open the gate", pToday: "Today", pAvg: "Daily average", pScreen: "Screen time", pScreenAvg: "Daily average: 2 h 51 min.",
         pUnlocks: "Unlocks", pOpens: "App opens", pApps: "Apps", pMaps: "Maps",
         pDays: ["M", "T", "W", "T", "F", "S", "S"],
         pLook: "Look", pMode: "Mode", pDesert: "Desert", pStyle: "Style",
         pBlockedTitle: "Instagram is blocked", pBlockedWhy: "Evenings · until 07:00", pHome: "Go to home screen",
-        lookHeading: "A first look at 0.7",
-        lookLede: "Version 0.7 dresses the whole app in frosted glass over a desert, in the same six colour schemes as this page, and gives it its new name. The first build is being tested now. The drawing is a sketch, so the finished app may differ.",
+        wOn: "Blocking is on", wOnTxt: "Websites are filtered for every browser and app on this PC.",
+        wClosed: "Gate closed until 13:05", wClosedTxt: "Closed now: Work hours. Closed gates can only block more until they open.",
+        wWork: "Work hours", wWorkWhen: "Every sol · 10:05–13:05", wWorkWhat: "Blocks Social media, Video & streaming and 4 more", wUntil: "Closed until 13:05",
+        wAdult: "Adult sites", wAdultWhen: "All the time", wAdultWhat: "Blocks adult sites, VPN & proxy sites", wAlways: "Always closed",
+        wEve: "Evening wind-down", wEveWhen: "Mon–Thu and Sun · 22:00–07:00", wEveWhat: "Blocks Games, Shopping, News and Steam", wNext: "Next: 22:00",
+        lookHeading: "Rimal in desert glass",
+        lookLede: "Since version 0.7 the whole app wears frosted glass over a desert, in the same six colour schemes as this page, under its new name. The drawing is a sketch of the app, not a screenshot.",
         look1: "Glass panels over a desert that changes with the colour scheme",
         look2: "Notes, Habits, Time and Graph switch at the top of the sidebar",
         look3: "Your note stays on a calm, nearly solid sheet, so the text stays sharp",
@@ -1092,43 +1179,50 @@
         currentVersion: "Current version", milestonesDone: "Milestones done", featuresBuilt: "Features built",
         of: "of", lastUpdated: "Last updated", emptyCol: "Nothing here right now. The next phase starts soon.",
         footer: "Rimal and Serai are personal apps, made for one person and not for sale.",
-        description: "Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app blocker for Android. Here's what's done and what's next."
+        description: "Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app and website blocker for Android and Windows. Here's what's done and what's next."
       },
       sv: {
         appsLabel: "Appar", desertTitle: "Välj en öken", timeOfDay: "Tid på dygnet", dayNight: "Dag eller natt",
         day: "Dag", night: "Natt",
-        desertNote: "Det här är appens sex färgteman. Sandstorm är standard.",
+        desertNote: "Det här är appens sex färgteman. Moonlit Dunes är standard.",
         rEyebrow: "Anteckningsapp för Windows",
         rLogoAlt: "Rimals logga: en stjärna över en dyn",
         rTag: "En lugn plats för dina anteckningar, vanor och din tid.",
-        rSub: "Barycenter byter namn till Rimal i version 0.7. Rimal betyder ”sand” på arabiska.",
+        rSub: "Barycenter bytte namn till Rimal i version 0.7. Rimal betyder ”sand” på arabiska.",
         nowOn: "Nu på version", testing: "testas just nu", toProgress: "Se vad som är byggt",
-        peekSub: "Scrolla åt höger till Android-appen",
-        sEyebrow: "Appblockerare för Android", sLogoAlt: "Serais logga: en port i en ökenmur med en låg sol",
-        sTag: "Låser apparna som drar iväg dig, de timmar du själv väljer.",
-        sF1: "Spärrar vissa dagar och timmar, eller efter för mycket skärmtid",
-        sF2: "Blockera en lista med appar, allt utom en lista, eller allt utom låsskärmen",
-        sF3: "En spärr som pågår går inte att stänga av eller ändra, och att ställa om klockan avslutar den inte",
-        sF4: "Nödupplåsning, pauser, dolda aviseringar och grå skärm",
+        peekSub: "Scrolla åt höger: nu för Android och Windows",
+        sEyebrow: "App- och webbplatsblockerare för Android och Windows", sLogoAlt: "Serais logga: en port i en ökenmur med en låg sol",
+        sTag: "Stänger porten för apparna och sidorna som drar iväg dig, de timmar du själv väljer.",
+        sF1: "Portar som stängs vissa dagar och timmar, en gång, eller efter för mycket skärmtid",
+        sF2: "I mobilen: blockera en lista med appar, allt utom en lista, eller allt utom låsskärmen",
+        sF5: "I Windows: blockera sorters webbplatser och enskilda sidor i alla webbläsare, och stäng valda program",
+        sF3: "En stängd port kan bara bli strängare, och att ställa om klockan öppnar den inte",
+        sF4: "Öppna porten i nödfall, vilor, dolda aviseringar och grå skärm",
         sNextB: "Kommer senare:", sNext: "apparna förblir låsta tills dagens vanor i Rimal är gjorda.",
-        sBack: "Tillbaka till Rimal", phoneLabel: "Teckning av Serai i en telefon",
+        sBack: "Tillbaka till Rimal", phoneLabel: "Teckning av Serai i en telefon", winLabel: "Teckning av Serai för Windows",
+        devLabel: "Mobil eller Windows", devPhone: "Mobil", seraiPhone: "Android", seraiWin: "Windows",
         phoneNote: "En teckning av appen. Tryck på knapparna längst ner i telefonen.",
         blockShow: "Visa en blockerad app", blockHide: "Tillbaka till appen",
-        pLockouts: "Spärrar", pStats: "Statistik", pSettings: "Inställningar", pUsage: "Användning", pNew: "Ny",
-        pLocked: "Låst till 07:00", pRunningNow: "Pågår nu: Kvällar. Den går inte att ändra eller stänga av förrän den är slut.",
+        pLockouts: "Portar", pStats: "Statistik", pSettings: "Inställningar", pUsage: "Användning", pNew: "Ny",
+        pLocked: "Stängd till 07:00", pRunningNow: "Stängd nu: Kvällar. Den kan bara bli strängare tills den öppnas.",
         pEve: "Kvällar", pEveWhen: "Varje dag · 21:30–07:00", pEveApps: "Blockerar Instagram, TikTok och 2 till",
-        pRunUntil: "Pågår till 07:00", pBreak: "1 paus", pGrey: "Grå skärm", on: "På", off: "Av",
+        pRunUntil: "Stängd till 07:00", pBreak: "1 vila", pGrey: "Grå skärm", on: "På", off: "Av",
         pScroll: "För mycket scrollande", pScrollWhen: "Räknar hela dagen · Varje dag",
-        pScrollRule: "Efter 45 min i Instagram och YouTube per dag låses de i 1 h", pUsed: "12 min av 45 min använt",
+        pScrollRule: "Efter 45 min i Instagram och YouTube per dag stängs de i 1 h", pUsed: "12 min av 45 min använt",
         pExam: "Tentavecka", pExamWhen: "En gång · 7 dec 08:00 – 11 dec 18:00", pExamApps: "Blockerar allt utom Anki, Kartor och 1 till",
-        pNext: "Nästa: mån 08:00", pEmerg: "Nödupplåsning", pEmergTxt: "Pausar alla spärrar i 15 minuter. Sedan vilar den i 7 dagar.",
-        pUse: "Använd nödupplåsning", pToday: "I dag", pAvg: "Snitt per dag", pScreen: "Skärmtid", pScreenAvg: "Snitt per dag: 2 h 51 min.",
+        pNext: "Nästa: mån 08:00", pEmerg: "Öppna porten", pEmergTxt: "Öppnar alla portar i 15 minuter. Sedan vilar den i 7 dagar.",
+        pUse: "Öppna porten", pToday: "I dag", pAvg: "Snitt per dag", pScreen: "Skärmtid", pScreenAvg: "Snitt per dag: 2 h 51 min.",
         pUnlocks: "Upplåsningar", pOpens: "Appöppningar", pApps: "Appar", pMaps: "Kartor",
         pDays: ["M", "T", "O", "T", "F", "L", "S"],
         pLook: "Utseende", pMode: "Läge", pDesert: "Öken", pStyle: "Stil",
         pBlockedTitle: "Instagram är blockerad", pBlockedWhy: "Kvällar · till 07:00", pHome: "Gå till hemskärmen",
-        lookHeading: "En första titt på 0.7",
-        lookLede: "Version 0.7 klär hela appen i frostat glas över en öken, i samma sex färgteman som den här sidan, och ger den sitt nya namn. Den första versionen testas just nu. Teckningen är en skiss, så den färdiga appen kan bli annorlunda.",
+        wOn: "Blockeringen är på", wOnTxt: "Webbplatser filtreras för alla webbläsare och appar på den här datorn.",
+        wClosed: "Porten stängd till 13:05", wClosedTxt: "Stängd nu: Arbetstid. Stängda portar kan bara blockera mer tills de öppnas.",
+        wWork: "Arbetstid", wWorkWhen: "Varje dag · 10:05–13:05", wWorkWhat: "Blockerar sociala medier, video och streaming och 4 till", wUntil: "Stängd till 13:05",
+        wAdult: "Vuxensidor", wAdultWhen: "Hela tiden", wAdultWhat: "Blockerar vuxensidor, VPN- och proxysidor", wAlways: "Alltid stängd",
+        wEve: "Kvällsnedvarvning", wEveWhen: "Mån–tor och sön · 22:00–07:00", wEveWhat: "Blockerar spel, shopping, nyheter och Steam", wNext: "Nästa: 22:00",
+        lookHeading: "Rimal i ökenglas",
+        lookLede: "Sedan version 0.7 bär hela appen frostat glas över en öken, i samma sex färgteman som den här sidan, under sitt nya namn. Teckningen är en skiss av appen, inte en skärmbild.",
         look1: "Glaspaneler över en öken som skiftar med färgtemat",
         look2: "Anteckningar, Vanor, Tid och Graf byts högst upp i sidofältet",
         look3: "Anteckningen ligger på ett lugnt, nästan täckande blad, så texten förblir skarp",
@@ -1151,7 +1245,7 @@
         currentVersion: "Nuvarande version", milestonesDone: "Klara etapper", featuresBuilt: "Klara funktioner",
         of: "av", lastUpdated: "Senast uppdaterad", emptyCol: "Inget här just nu. Nästa fas börjar snart.",
         footer: "Rimal och Serai är personliga appar, gjorda för en person och inte till salu.",
-        description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows, och Serai är dess appblockerare för Android. Här syns vad som är klart och vad som kommer härnäst."
+        description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows, och Serai är dess app- och webbplatsblockerare för Android och Windows. Här syns vad som är klart och vad som kommer härnäst."
       }
     };
 
@@ -1256,8 +1350,12 @@
       var testing = $("#testing");
       testing.hidden = !data.testingVersion;
       testing.textContent = data.testingVersion ? data.testingVersion + " " + T.testing : "";
-      var sv = data.seraiVersion || "1.0.11";
-      $("#seraiOn").textContent = T.nowOn + " " + sv;
+      var sv = data.seraiVersion || "1.0.13", wv = data.seraiWindowsVersion;
+      $("#seraiOn").textContent = T.seraiPhone + " " + sv;
+      var sw = $("#seraiWin");
+      sw.hidden = !wv;
+      sw.className = data.seraiWindowsTesting ? "test" : "now";
+      sw.textContent = wv ? T.seraiWin + " " + wv + (data.seraiWindowsTesting ? " " + T.testing : "") : "";
       $$(".sv-num").forEach(function (el) { el.textContent = sv; });
       $("#updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
       $("#pDays").innerHTML = T.pDays.map(function (d) { return "<span>" + d + "</span>"; }).join("");
@@ -1493,6 +1591,13 @@
     });
     $$("#pStyle button").forEach(function (b) {
       b.addEventListener("click", function () { press($("#pStyle"), b); phone.classList.toggle("solid", b.getAttribute("data-ps") === "solid"); });
+    });
+    $$("#dev button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var win = b.getAttribute("data-dev") === "win";
+        press($("#dev"), b); placeSeg($("#dev"));
+        phone.hidden = win; $("#pcwin").hidden = !win; $("#blockBtn").hidden = win;
+      });
     });
     $("#blockBtn").addEventListener("click", function () {
       var bl = $("#blocked"), show = bl.hidden;
