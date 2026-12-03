@@ -12,9 +12,6 @@
 //     released version (shown on the front page and in the board's stats).
 //     `testingVersion` is the build being tested right now; write "" when
 //     nothing is being tested.
-//   • `seraiVersion` is the newest version of Serai, the Android app.
-//     `seraiWindowsVersion` is the newest version of Serai for Windows;
-//     `seraiWindowsTesting` is true while that version is still being tested.
 //   • Swedish: write the Swedish text after a " | " on the same line, e.g.
 //       "✓ Tables you can tab through | Tabeller där Tab hoppar mellan cellerna"
 //     (if there's no " | ", the English text is shown in Swedish too)
@@ -26,9 +23,6 @@ window.RIMAL = {
   updated: "1 December 2026 | 1 december 2026",
   currentVersion: "0.7.8",
   testingVersion: "0.8.2",
-  seraiVersion: "1.0.13",
-  seraiWindowsVersion: "1.2.3",
-  seraiWindowsTesting: true,
 
   milestones: [
     // ── Done ─────────────────────────────────────────────────
@@ -460,16 +454,6 @@ window.RIMAL = {
         "A weekly review of time, habits, mood and sleep | En veckogenomgång av tid, vanor, humör och sömn",
         "A Learn page with an AI study coach | En studiesida med en AI-studiecoach",
         "Search by meaning, run on your own PC | Sökning efter betydelse, som körs på din egen dator",
-      ],
-    },
-    {
-      status: "planned",
-      version: "Later · With Serai | Senare · Med Serai",
-      title: "Habits that unlock apps | Vanor som låser upp appar",
-      summary: "Serai keeps chosen apps locked until the day's habits are done. | Serai håller valda appar låsta tills dagens vanor är gjorda.",
-      features: [
-        "Serai reads which of today's habits are ticked | Serai ser vilka av dagens vanor som är avbockade",
-        "Habits that tick themselves, starting with Anki | Vanor som bockar av sig själva, först med Anki",
       ],
     },
     {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rimal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app and website blocker for Android and Windows. Here's what's done and what's next.">
+<meta name="description" content="Rimal (formerly Barycenter) is a personal notes app for Windows. Here's what's done and what's next.">
 <meta name="theme-color" content="#0C1426">
 <link rel="icon" type="image/png" href="rimal-icon-256.png">
 <link rel="apple-touch-icon" href="rimal-icon-256.png">
@@ -13,8 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-  /* Layout: a desert you can walk through sideways. The hero is one wide landscape:
-     Rimal stands on the left, Serai's gate waits on the right. Below the dunes the page
+  /* Layout: a desert landscape with Rimal standing on it. Below the dunes the page
      is sand, with the progress board laid on frosted glass. Colours come from the six
      desert schemes of the Rimal style guide; script sets them on :root. */
   @property --sky-top { syntax: "<color>"; inherits: true; initial-value: #0C1426; }
@@ -176,8 +175,6 @@
   :root[data-scene="flat"] .dune { opacity: 0; }
   .haze { position: absolute; inset: 0; background: var(--sky-bot); opacity: 0; transition: opacity .9s; }
   :root[data-scene="haze"] .haze { opacity: .26; }
-  .layer .gate { position: absolute; inset: auto; left: 61%; bottom: 26%; width: clamp(34px, 3.2vw, 54px); height: auto; }
-  :root[data-scene="flat"] .layer .gate { bottom: 17%; }
   #sand { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
   .topbar {
@@ -186,10 +183,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     animation: fade 1.2s .9s both;
   }
-  .topbar .right { display: flex; align-items: center; gap: 8px; }
-  .prod { width: 220px; }
-  .prod button { padding-inline: 10px; }
-  .prod .ind { width: calc(50% - 4px); transform: translateX(calc(var(--p, 0) * 100%)); transition: none; }
+  .topbar .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .lang .ind { width: calc(50% - 4px); }
   .lang button { padding-inline: 12px; }
   .desert-btn {
@@ -201,7 +195,7 @@
   }
   .desert-btn .sw { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1px solid var(--glass-line); }
   .desert-btn .sw svg { width: 100%; height: 100%; display: block; }
-  .prod, .lang { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .lang { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 
   .picker {
     position: absolute; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px));
@@ -228,7 +222,7 @@
   .picker .mode .ind { width: calc(50% - 4px); }
   .picker p { margin: 12px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.45; }
 
-  /* the two stops you can walk between */
+  /* the Rimal stop */
   .world {
     position: relative; z-index: 2;
     display: grid; grid-auto-flow: column; grid-auto-columns: 100%; align-items: start;
@@ -256,7 +250,7 @@
   .app-tile:hover { transform: translateY(-4px) rotate(-2deg); }
   .r-tile { animation: tileIn 1.2s .35s var(--glide) both; }
   @keyframes tileIn { from { opacity: 0; transform: translateY(16px) scale(.86); } }
-  .hero h1, .hero .h-serai {
+  .hero h1 {
     margin: 0; font-family: var(--serif); font-weight: 400;
     font-size: clamp(4.2rem, 12vw, 9.6rem); line-height: .9; letter-spacing: -0.015em;
     color: var(--ink);
@@ -302,132 +296,8 @@
   .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
   .btn .arrow { transition: transform .3s var(--glide); }
   .btn:hover .arrow { transform: translateX(3px); }
-  .btn.back:hover .arrow { transform: translateX(-3px); }
 
-  .peek {
-    position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--dh) * 0.62);
-    display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px;
-    cursor: pointer; color: var(--ink); text-align: left;
-    animation: fade 1s 1.6s both;
-  }
-  .peek img { width: 38px; height: 38px; display: block; }
-  .peek b { display: block; font-weight: 600; font-size: .9rem; line-height: 1.2; }
-  .peek small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.2; }
-  .peek .arrow { animation: nudge 1.6s 2.6s ease-in-out 3; }
-  @keyframes nudge { 40% { transform: translateX(5px); } }
-
-  /* Serai stop */
-  .serai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 72px); align-items: center; }
-  .s-tile { width: clamp(72px, 7vw, 96px); }
-  .h-serai { font-size: clamp(3.6rem, 9vw, 7.2rem) !important; }
-  .s-feats { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; max-width: 56ch; }
-  .s-feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: .96rem; }
-  .s-feats svg { margin-top: 3px; color: var(--accent); }
-  .s-next { margin: 16px 0 0; padding: 10px 14px; border-radius: 14px; font-size: .9rem; color: var(--muted); max-width: 56ch; }
-  .s-next b { color: var(--ink); font-weight: 600; }
-
-  /* the phone */
-  .phone-col { display: grid; justify-items: center; gap: 12px; }
-  .phone {
-    container-type: inline-size;
-    position: relative; width: clamp(240px, 20vw, 276px); aspect-ratio: 9 / 18.6;
-    border-radius: 40px; padding: 9px; overflow: hidden;
-    background: #14110d; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .14), 0 40px 70px -30px rgba(0, 0, 0, .7);
-  }
-  .screen {
-    position: relative; height: 100%; border-radius: 32px; overflow: hidden;
-    font-size: 4.6cqw; line-height: 1.35; color: var(--ink);
-  }
-  .screen > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .ps { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2.6cqw; padding: 7cqw 2.6cqw 2.6cqw; }
-  .pg {
-    background: var(--glass); border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 var(--glass-hi);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
-  }
-  .phone.solid .pg { background: color-mix(in srgb, var(--sky-bot) 30%, var(--thick)); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .pbar { display: flex; align-items: center; gap: .55em; padding: .5em .6em .5em .7em; border-radius: 99em; }
-  .pbar img { width: 1.9em; height: 1.9em; display: block; }
-  .pbar h3 { margin: 0; flex: 1; font-family: var(--serif); font-weight: 400; font-size: 1.55em; line-height: 1; }
-  .pnew { display: inline-flex; align-items: center; gap: .25em; padding: .3em .75em; border-radius: 99em; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: .86em; }
-  .pnew svg { width: 1em; height: 1em; }
-  .ppane { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; border-radius: 1.4em; padding: .6em; display: flex; flex-direction: column; gap: .55em; }
-  .ppane::-webkit-scrollbar { display: none; }
-  .pc { border-radius: 1.1em; padding: .7em .75em; background: var(--glass-card); border: 1px solid var(--glass-line); display: grid; gap: .4em; }
-  .pc.on { border-color: var(--accent); }
-  .pc .hd { display: flex; align-items: center; gap: .55em; }
-  .pc .hd > div { flex: 1; min-width: 0; }
-  .pc .t { font-weight: 600; line-height: 1.2; }
-  .pc .s { font-size: .8em; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
-  .pc .x { font-size: .86em; line-height: 1.35; }
-  .itile { width: 2.1em; height: 2.1em; border-radius: .7em; display: grid; place-items: center; flex: none; color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 16%, var(--glass-solid)); }
-  .itile svg { width: 1.15em; height: 1.15em; }
-  .pseg { display: grid; grid-template-columns: 1fr 1fr; padding: .18em; border-radius: 99em; background: var(--glass-soft); border: 1px solid var(--glass-line); font-size: .78em; flex: none; }
-  .pseg span { padding: .2em .6em; border-radius: 99em; text-align: center; color: var(--muted); }
-  .pseg span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: .35em; }
-  .chip { display: inline-flex; align-items: center; gap: .3em; padding: .12em .55em; border-radius: 99em; font-size: .74em; border: 1px solid var(--glass-line); background: var(--glass-soft); color: var(--ink); }
-  .chip svg { width: 1em; height: 1em; }
-  .chip.a { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
-  .chip.w { color: var(--c-orange); border-color: color-mix(in srgb, var(--c-orange) 50%, transparent); }
-  .pbtn { justify-self: start; display: inline-flex; align-items: center; gap: .35em; padding: .3em .8em; border-radius: 99em; background: var(--glass-solid); border: 1px solid var(--glass-line); font-size: .82em; }
-  .pbtn svg { width: 1em; height: 1em; }
-  .pnav { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: .25em; border-radius: 99em; }
-  .pnav button { position: relative; z-index: 1; display: grid; justify-items: center; gap: .1em; padding: .35em .2em; border: 0; background: transparent; border-radius: 99em; font-size: .72em; color: var(--muted); cursor: pointer; transition: color .3s; }
-  .pnav button svg { width: 1.5em; height: 1.5em; }
-  .pnav button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-  .pnav .ind { position: absolute; z-index: 0; top: .25em; bottom: .25em; left: .25em; width: calc((100% - .5em) / 3); border-radius: 99em; background: var(--glass-solid); box-shadow: inset 0 1px 0 var(--glass-hi); transition: transform .42s var(--glide); }
-  .pv { display: contents; }
-  .pview { animation: glide .42s var(--glide) both; }
   @keyframes glide { from { opacity: 0; transform: translateY(.6em); } }
-  .big-n { font-family: var(--serif); font-size: 2.4em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .bars { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: .35em; height: 4.2em; }
-  .bars i { display: block; border-radius: .3em .3em .15em .15em; background: color-mix(in srgb, var(--accent) 45%, transparent); }
-  .bars i.today { background: var(--accent); }
-  .bars-x { display: grid; grid-template-columns: repeat(7, 1fr); font-size: .68em; color: var(--muted); text-align: center; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
-  .two .pc .big-n { font-size: 1.7em; }
-  .arow { display: grid; grid-template-columns: 1fr auto; gap: .1em .5em; font-size: .84em; }
-  .arow .bar { grid-column: 1 / -1; height: .32em; border-radius: 99em; background: var(--glass-line); overflow: hidden; }
-  .arow .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-  .ptiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; }
-  .ptiles button { display: grid; gap: .15em; padding: .2em; border: 1px solid transparent; border-radius: .8em; background: transparent; cursor: pointer; font-size: .66em; color: var(--muted); }
-  .ptiles button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
-  .ptiles svg { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: .6em; display: block; }
-  .pseg3 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: .18em; border-radius: 99em; background: var(--glass-soft); border: 1px solid var(--glass-line); font-size: .78em; }
-  .pseg3 button { border: 0; background: transparent; padding: .25em .4em; border-radius: 99em; color: var(--muted); cursor: pointer; font-size: 1em; }
-  .pseg3 button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .lbl { font-size: .8em; color: var(--muted); margin-bottom: -.15em; }
-  .about { text-align: center; font-size: .78em; color: var(--muted); padding: .4em 0 .2em; }
-  .blocked { position: absolute; inset: 0; display: grid; place-items: center; padding: 6cqw; background: color-mix(in srgb, var(--sky-top) 72%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade .35s both; }
-  .bcard { width: 100%; display: grid; justify-items: center; gap: .55em; text-align: center; padding: 1.4em 1em 1.1em; border-radius: 1.6em; background: var(--thick); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), var(--float); animation: glide .42s .05s var(--glide) both; }
-  .bcard img { width: 4.2em; height: 4.2em; }
-  .bcard h3 { margin: .2em 0 0; font-family: var(--serif); font-weight: 400; font-size: 1.7em; line-height: 1.05; }
-  .bcard .s { color: var(--muted); font-size: .86em; }
-  .bcard .go { width: 100%; justify-content: center; padding: .65em; margin-top: .4em; border-radius: 99em; background: var(--accent); color: var(--on-accent); font-weight: 600; display: flex; }
-  /* the Windows window (Serai for Windows) */
-  .dev { justify-self: center; }
-  .pcwin {
-    container-type: inline-size;
-    position: relative; width: clamp(300px, 29vw, 420px); aspect-ratio: 930 / 1182;
-    border-radius: 16px; overflow: hidden; color: var(--ink);
-    box-shadow: 0 0 0 1px var(--glass-line), 0 40px 70px -30px rgba(0, 0, 0, .7);
-  }
-  .pcwin > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .ws { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.6cqw; padding: 1.6cqw; font-size: 3.45cqw; line-height: 1.35; }
-  .wbar { border-radius: 1.3em; padding: .35em .9em .7em; display: grid; gap: .1em; }
-  .wbtns { display: flex; justify-content: flex-end; gap: 1.6em; padding: .25em .1em 0; color: var(--muted); }
-  .wbtns svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 1.3; }
-  .wtitle { display: flex; align-items: center; gap: .55em; }
-  .wtitle img { width: 2em; height: 2em; display: block; }
-  .wtitle h3 { margin: 0; flex: 1; font-family: var(--serif); font-weight: 400; font-size: 1.75em; line-height: 1; }
-  .wnav { grid-template-columns: 1fr 1fr; }
-  .wnav span { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: .4em; padding: .45em .2em; font-size: .86em; color: var(--muted); }
-  .wnav span.on { color: var(--ink); font-weight: 600; }
-  .wnav span svg { width: 1.2em; height: 1.2em; }
-  .wnav .ind { width: calc((100% - .5em) / 2); }
-  .itile.ok { --c: var(--c-green); }
-  .phone-note { font-size: .82rem; color: var(--muted); text-align: center; max-width: 30ch; margin: 0; }
 
   /* ── Sections below the dunes ───────────────────────────── */
   .band { position: relative; padding-block: clamp(56px, 9vh, 110px); }
@@ -598,22 +468,16 @@
 
   @media (max-width: 960px) {
     .look, .board, .board-head { grid-template-columns: 1fr; }
-    .serai { grid-template-columns: 1fr; }
-    .phone-col { justify-self: center; }
   }
   @media (max-width: 640px) {
     :root { --dh: clamp(130px, 22vh, 190px); }
     .mock { aspect-ratio: 4 / 5; }
-    .prod { width: 168px; }
-    .prod button, .lang button { padding: 6px 8px; font-size: .8rem; }
+    .lang button { padding: 6px 8px; font-size: .8rem; }
     .desert-btn { padding: 5px; }
     .desert-btn .lbl-d { display: none; }
     .stop { padding-top: calc(84px + env(safe-area-inset-top, 0px)); align-items: start; }
     .r-stop .stop-in { padding-top: 4vh; }
     .sun { --sx: 86%; --sy: calc(100% - var(--dh) * 0.8); --sr: 28px !important; }
-    .phone { width: min(290px, 80vw); }
-    .pcwin { width: min(340px, 88vw); }
-    .peek { position: relative; right: auto; bottom: auto; margin-top: 26px; justify-self: start; }
     .r-stop { align-content: start; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stat:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--glass-line); }
@@ -706,22 +570,8 @@
   </script>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-    <symbol id="i-lock-open" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-1"/></symbol>
-    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
-    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/></symbol>
-    <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.9 4.9l.7.7"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
-    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
-    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
-    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     <symbol id="i-arrow-d" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 15l5-4 4 3 3-2 6 4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
@@ -740,7 +590,6 @@
       </div>
       <div class="layer l3">
         <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path class="dune" fill="var(--d3)" d="M0 228 C 220 192, 420 196, 640 236 S 1000 246, 1200 216 S 1560 202, 1760 236 S 1950 232, 2000 222 V300 H0Z"/><path class="flatland" fill="none" stroke="var(--d3)" stroke-width="2" d="M0 240 C 700 236, 1300 244, 2000 238 M0 274 C 500 268, 1500 278, 2000 272"/></svg>
-        <svg class="gate" viewBox="0 0 80 64" aria-hidden="true"><path style="fill:color-mix(in srgb, var(--d3) 45%, var(--accent))" d="M0 64V8H80V64H54V32A14 14 0 0 0 26 32V64Z"/><circle cx="40" cy="47" r="8" fill="var(--sun)"/></svg>
       </div>
       <div class="layer l4">
         <svg viewBox="0 0 2000 300" preserveAspectRatio="none"><path fill="var(--ground)" d="M0 282 C 300 262, 700 266, 1000 280 S 1700 268, 2000 274 V300 H0Z"/></svg>
@@ -750,11 +599,6 @@
     <canvas id="sand" aria-hidden="true"></canvas>
 
     <div class="topbar gutter">
-      <div class="seg prod" role="group" aria-label="Apps" data-i18n-aria="appsLabel">
-        <span class="ind"></span>
-        <button type="button" data-go="0" aria-pressed="true">Rimal</button>
-        <button type="button" data-go="1" aria-pressed="false">Serai</button>
-      </div>
       <div class="right">
         <button type="button" class="desert-btn" id="desertBtn" aria-expanded="false" aria-controls="picker">
           <span class="sw" id="desertSw"></span><span class="lbl-d" id="desertName">Moonlit Dunes</span>
@@ -798,194 +642,8 @@
             </div>
           </div>
         </div>
-        <button type="button" class="peek glass" data-go="1">
-          <img src="serai-icon.svg" alt="" width="38" height="38">
-          <span><b>Serai by Rimal</b><small data-i18n="peekSub">Scroll right: now on Android and Windows</small></span>
-          <svg class="i arrow"><use href="#i-arrow-r"/></svg>
-        </button>
       </section>
 
-      <section class="stop gutter" id="serai" aria-label="Serai by Rimal">
-        <div class="stop-in serai">
-          <div>
-            <p class="eyebrow" data-i18n="sEyebrow">App and website blocker for Android and Windows</p>
-            <div class="brand">
-              <img class="app-tile s-tile" src="serai-icon.svg" alt="Serai logo: a gate in a desert wall with a low sun" data-i18n-alt="sLogoAlt" width="96" height="96">
-              <h2 class="h-serai">Serai<span class="by">by Rimal</span></h2>
-            </div>
-            <p class="tagline" data-i18n="sTag">Closes the gate on the apps and sites that pull you away, on the hours you choose.</p>
-            <ul class="s-feats">
-              <li><svg class="i"><use href="#i-calendar"/></svg><span data-i18n="sF1">Gates that close on chosen days and hours, once, or after too much screen time</span></li>
-              <li><svg class="i"><use href="#i-lock"/></svg><span data-i18n="sF2">On the phone: block a list of apps, everything except a list, or all but the lock screen</span></li>
-              <li><svg class="i"><use href="#i-monitor"/></svg><span data-i18n="sF5">On Windows: block kinds of websites and single sites in every browser, and close chosen programs</span></li>
-              <li><svg class="i"><use href="#i-shield"/></svg><span data-i18n="sF3">A closed gate can only get stricter, and changing the clock won't open it</span></li>
-              <li><svg class="i"><use href="#i-siren"/></svg><span data-i18n="sF4">Open the gate in an emergency, rests, hidden notifications and a grey screen</span></li>
-            </ul>
-            <p class="s-next glass"><b data-i18n="sNextB">Coming later:</b> <span data-i18n="sNext">your apps stay locked until the day's habits in Rimal are done.</span></p>
-            <p class="status glass"><span class="now" id="seraiOn"></span><span class="test" id="seraiWin" hidden></span></p>
-            <div class="actions">
-              <button type="button" class="btn back" data-go="0"><svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow-l"/></svg><span data-i18n="sBack">Back to Rimal</span></button>
-            </div>
-          </div>
-
-          <div class="phone-col">
-            <div class="seg dev" id="dev" role="group" aria-label="Phone or Windows" data-i18n-aria="devLabel">
-              <span class="ind"></span>
-              <button type="button" data-dev="phone" aria-pressed="true" data-i18n="devPhone">Phone</button>
-              <button type="button" data-dev="win" aria-pressed="false">Windows</button>
-            </div>
-            <div class="phone" id="phone" role="group" aria-label="Drawing of Serai on a phone" data-i18n-aria="phoneLabel">
-              <div class="screen">
-                <svg class="land" viewBox="0 0 90 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
-                  <rect width="90" height="186" fill="url(#pSky)"/>
-                  <g style="opacity:var(--stars)" fill="var(--ink)"><circle cx="12" cy="20" r=".5"/><circle cx="30" cy="12" r=".4"/><circle cx="74" cy="28" r=".5"/><circle cx="52" cy="40" r=".35"/><circle cx="20" cy="54" r=".4"/><circle cx="80" cy="64" r=".35"/></g>
-                  <circle cx="64" cy="118" r="11" fill="var(--sun)" opacity=".9"/>
-                  <path fill="var(--d1)" d="M0 132 C18 120 34 122 50 132 S76 128 90 122 V186 H0Z"/>
-                  <path fill="var(--d2)" d="M0 150 C20 140 40 143 60 152 S80 148 90 146 V186 H0Z"/>
-                  <path fill="var(--d3)" d="M0 168 C28 160 58 162 90 170 V186 H0Z"/>
-                </svg>
-                <div class="ps">
-                  <div class="pbar pg">
-                    <img src="serai-mark.svg" alt="">
-                    <h3 id="pTitle" data-i18n="pLockouts">Gates</h3>
-                    <span class="pnew" id="pNew"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="pNew">New</span></span>
-                  </div>
-                  <div class="ppane pg" id="ppane">
-                    <div class="pv" data-pv="home">
-                      <div class="pc on pview">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pLocked">Closed until 07:00</div></div></div>
-                        <div class="s" data-i18n="pRunningNow">Closed now: Evenings. It can only get stricter until it opens.</div>
-                      </div>
-                      <div class="pc on pview" style="animation-delay:.05s">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="pEve">Evenings</div><div class="s" data-i18n="pEveWhen">Every sol · 21:30–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                        <div class="x" data-i18n="pEveApps">Blocks Instagram, TikTok and 2 more</div>
-                        <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pRunUntil">Closed until 07:00</span></span><span class="chip"><svg class="i"><use href="#i-coffee"/></svg><span data-i18n="pBreak">1 rest</span></span><span class="chip"><svg class="i"><use href="#i-contrast"/></svg><span data-i18n="pGrey">Grey screen</span></span></div>
-                      </div>
-                      <div class="pc pview" style="animation-delay:.1s">
-                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-hourglass"/></svg></span><div><div class="t" data-i18n="pScroll">Too much scrolling</div><div class="s" data-i18n="pScrollWhen">Counts all sol · Every sol</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                        <div class="x" data-i18n="pScrollRule">After 45 min in Instagram and YouTube in a sol, closes for 1 h</div>
-                        <div class="chips"><span class="chip"><svg class="i"><use href="#i-hourglass"/></svg><span data-i18n="pUsed">12 min of 45 min used</span></span></div>
-                      </div>
-                      <div class="pc pview" style="animation-delay:.15s">
-                        <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-calendar"/></svg></span><div><div class="t" data-i18n="pExam">Exam week</div><div class="s" data-i18n="pExamWhen">Once · 7 Dec 08:00 – 11 Dec 18:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                        <div class="x" data-i18n="pExamApps">Blocks everything except Anki, Maps and 1 more</div>
-                        <div class="chips"><span class="chip"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="pNext">Next: Mon 08:00</span></span></div>
-                      </div>
-                      <div class="pc pview" style="animation-delay:.2s">
-                        <div class="hd"><span class="itile" style="--c:var(--c-red)"><svg class="i"><use href="#i-siren"/></svg></span><div><div class="t" data-i18n="pEmerg">Open the gate</div></div></div>
-                        <div class="s" data-i18n="pEmergTxt">Opens every gate for 15 minutes. After that it rests for 7 sols.</div>
-                        <span class="pbtn"><svg class="i"><use href="#i-lock-open"/></svg><span data-i18n="pUse">Open the gate</span></span>
-                      </div>
-                    </div>
-
-                    <div class="pv" data-pv="stats" hidden>
-                      <div class="pseg3 pview" style="grid-template-columns:1fr 1fr"><button type="button" aria-pressed="true" tabindex="-1" data-i18n="pToday">Today</button><button type="button" aria-pressed="false" tabindex="-1" data-i18n="pAvg">Daily average</button></div>
-                      <div class="pc pview" style="animation-delay:.05s">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-chart"/></svg></span><div><div class="t" data-i18n="pScreen">Screen time</div></div></div>
-                        <div class="big-n">2 h 14 min</div>
-                        <div class="s" data-i18n="pScreenAvg">Daily average: 2 h 51 min.</div>
-                        <div class="bars"><i style="height:78%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:84%"></i><i class="today" style="height:52%"></i></div>
-                        <div class="bars-x" id="pDays"></div>
-                      </div>
-                      <div class="two pview" style="animation-delay:.1s">
-                        <div class="pc"><div class="s" data-i18n="pUnlocks">Unlocks</div><div class="big-n">38</div></div>
-                        <div class="pc"><div class="s" data-i18n="pOpens">App opens</div><div class="big-n">112</div></div>
-                      </div>
-                      <div class="pc pview" style="animation-delay:.15s">
-                        <div class="t" data-i18n="pApps">Apps</div>
-                        <div class="arow"><span>Instagram</span><span>41 min</span><span class="bar"><i style="width:100%"></i></span></div>
-                        <div class="arow"><span>YouTube</span><span>33 min</span><span class="bar"><i style="width:80%"></i></span></div>
-                        <div class="arow"><span>Anki</span><span>25 min</span><span class="bar"><i style="width:61%"></i></span></div>
-                        <div class="arow"><span data-i18n="pMaps">Maps</span><span>6 min</span><span class="bar"><i style="width:15%"></i></span></div>
-                      </div>
-                    </div>
-
-                    <div class="pv" data-pv="settings" hidden>
-                      <div class="pc pview">
-                        <div class="hd"><span class="itile"><svg class="i"><use href="#i-image"/></svg></span><div><div class="t" data-i18n="pLook">Look</div></div></div>
-                        <div class="lbl" data-i18n="pMode">Mode</div>
-                        <div class="pseg3" id="pMode"><button type="button" data-pm="light" aria-pressed="false" data-i18n="day">Day</button><button type="button" data-pm="night" aria-pressed="true" data-i18n="night">Night</button></div>
-                        <div class="lbl" data-i18n="pDesert">Desert</div>
-                        <div class="ptiles" id="pTiles"></div>
-                        <div class="lbl" data-i18n="pStyle">Style</div>
-                        <div class="pseg3" id="pStyle"><button type="button" data-ps="clear" aria-pressed="true">Mirage</button><button type="button" data-ps="solid" aria-pressed="false">Mesa</button></div>
-                      </div>
-                      <div class="about pview" style="animation-delay:.05s">Serai by Rimal · <span class="sv-num">1.0.13</span></div>
-                    </div>
-                  </div>
-                  <div class="pnav pg" id="pnav">
-                    <span class="ind"></span>
-                    <button type="button" data-pv="home" aria-pressed="true"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Gates</span></button>
-                    <button type="button" data-pv="stats" aria-pressed="false"><svg class="i"><use href="#i-chart"/></svg><span data-i18n="pStats">Stats</span></button>
-                    <button type="button" data-pv="settings" aria-pressed="false"><svg class="i"><use href="#i-settings"/></svg><span data-i18n="pSettings">Settings</span></button>
-                  </div>
-                </div>
-                <div class="blocked" id="blocked" hidden>
-                  <div class="bcard">
-                    <img src="serai-icon.svg" alt="">
-                    <h3 data-i18n="pBlockedTitle">Instagram is blocked</h3>
-                    <div class="s" data-i18n="pBlockedWhy">Evenings · until 07:00</div>
-                    <span class="go" data-i18n="pHome">Go to home screen</span>
-                    <span class="pbtn" style="justify-self:center"><svg class="i"><use href="#i-siren"/></svg><span data-i18n="pEmerg">Open the gate</span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="pcwin" id="pcwin" role="group" aria-label="Drawing of Serai for Windows" data-i18n-aria="winLabel" hidden>
-              <svg class="land" viewBox="0 0 120 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
-                <rect width="120" height="152" fill="url(#wSky)"/>
-                <g style="opacity:var(--stars)" fill="var(--ink)"><circle cx="14" cy="18" r=".5"/><circle cx="40" cy="10" r=".4"/><circle cx="98" cy="22" r=".5"/><circle cx="70" cy="34" r=".35"/><circle cx="24" cy="46" r=".4"/><circle cx="108" cy="52" r=".35"/></g>
-                <circle cx="86" cy="96" r="12" fill="var(--sun)" opacity=".9"/>
-                <path fill="var(--d1)" d="M0 108 C24 96 46 98 66 108 S100 104 120 98 V152 H0Z"/>
-                <path fill="var(--d2)" d="M0 124 C26 114 54 117 80 126 S108 122 120 120 V152 H0Z"/>
-                <path fill="var(--d3)" d="M0 140 C36 132 78 134 120 142 V152 H0Z"/>
-              </svg>
-              <div class="ws">
-                <div class="wbar pg">
-                  <div class="wbtns" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg><svg viewBox="0 0 10 10"><path d="M.5 .5l9 9M9.5 .5l-9 9"/></svg></div>
-                  <div class="wtitle">
-                    <img src="serai-icon.svg" alt="">
-                    <h3 data-i18n="pLockouts">Gates</h3>
-                    <span class="pnew"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="pNew">New</span></span>
-                  </div>
-                </div>
-                <div class="ppane pg">
-                  <div class="pc pview">
-                    <div class="hd"><span class="itile ok"><svg class="i"><use href="#i-shield"/></svg></span><div><div class="t" data-i18n="wOn">Blocking is on</div><div class="s" data-i18n="wOnTxt">Websites are filtered for every browser and app on this PC.</div></div></div>
-                  </div>
-                  <div class="pc on pview" style="animation-delay:.05s">
-                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="wClosed">Gate closed until 13:05</div></div></div>
-                    <div class="s" data-i18n="wClosedTxt">Closed now: Work hours. Closed gates can only block more until they open.</div>
-                  </div>
-                  <div class="pc on pview" style="animation-delay:.1s">
-                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t" data-i18n="wWork">Work hours</div><div class="s" data-i18n="wWorkWhen">Every sol · 10:05–13:05</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                    <div class="x" data-i18n="wWorkWhat">Blocks Social media, Video &amp; streaming and 4 more</div>
-                    <div class="chips"><span class="chip a"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="wUntil">Closed until 13:05</span></span></div>
-                  </div>
-                  <div class="pc pview" style="animation-delay:.15s">
-                    <div class="hd"><span class="itile"><svg class="i"><use href="#i-shield"/></svg></span><div><div class="t" data-i18n="wAdult">Adult sites</div><div class="s" data-i18n="wAdultWhen">All the time</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                    <div class="x" data-i18n="wAdultWhat">Blocks adult sites, VPN &amp; proxy sites</div>
-                    <div class="chips"><span class="chip"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="wAlways">Always closed</span></span></div>
-                  </div>
-                  <div class="pc pview" style="animation-delay:.2s">
-                    <div class="hd"><span class="itile" style="--c:var(--c-blue)"><svg class="i"><use href="#i-repeat"/></svg></span><div><div class="t" data-i18n="wEve">Evening wind-down</div><div class="s" data-i18n="wEveWhen">Mon–Thu and Sun · 22:00–07:00</div></div><span class="pseg"><span class="on" data-i18n="on">On</span><span data-i18n="off">Off</span></span></div>
-                    <div class="x" data-i18n="wEveWhat">Blocks Games, Shopping, News and Steam</div>
-                    <div class="chips"><span class="chip"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="wNext">Next: 22:00</span></span></div>
-                  </div>
-                </div>
-                <div class="pnav wnav pg" aria-hidden="true">
-                  <span class="ind"></span>
-                  <span class="on"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="pLockouts">Gates</span></span>
-                  <span><svg class="i"><use href="#i-settings"/></svg><span data-i18n="pSettings">Settings</span></span>
-                </div>
-              </div>
-            </div>
-            <button type="button" class="btn" id="blockBtn" aria-pressed="false"><svg class="i" style="width:16px;height:16px"><use href="#i-lock"/></svg><span id="blockBtnTxt">Show a blocked app</span></button>
-          </div>
-        </div>
-      </section>
     </div>
   </header>
 
@@ -1096,8 +754,8 @@
 
   <footer class="gutter">
     <div class="wrap">
-      <span class="marks"><img src="rimal-icon-small.svg" alt=""><img src="serai-icon.svg" alt=""></span>
-      <span data-i18n="footer">Rimal and Serai are personal apps, made for one person and not for sale.</span>
+      <span class="marks"><img src="rimal-icon-small.svg" alt=""></span>
+      <span data-i18n="footer">Rimal is a personal app, made for one person and not for sale.</span>
       <span id="updated"></span>
     </div>
   </footer>
@@ -1116,7 +774,7 @@
     /* ── Words on the page, in English and Swedish ─────────── */
     var UI = {
       en: {
-        appsLabel: "Apps", desertTitle: "Pick a desert", timeOfDay: "Time of day", dayNight: "Day or night",
+        desertTitle: "Pick a desert", timeOfDay: "Time of day", dayNight: "Day or night",
         day: "Day", night: "Night",
         desertNote: "These are the six colour schemes of the app. Moonlit Dunes is the default.",
         rEyebrow: "Notes app for Windows",
@@ -1124,37 +782,6 @@
         rTag: "A quiet place for your notes, habits and time.",
         rSub: "Barycenter became Rimal with version 0.7. Rimal means “sands” in Arabic.",
         nowOn: "On version", testing: "is being tested", toProgress: "See what's built",
-        peekSub: "Scroll right: now on Android and Windows",
-        sEyebrow: "App and website blocker for Android and Windows", sLogoAlt: "Serai logo: a gate in a desert wall with a low sun",
-        sTag: "Closes the gate on the apps and sites that pull you away, on the hours you choose.",
-        sF1: "Gates that close on chosen days and hours, once, or after too much screen time",
-        sF2: "On the phone: block a list of apps, everything except a list, or all but the lock screen",
-        sF5: "On Windows: block kinds of websites and single sites in every browser, and close chosen programs",
-        sF3: "A closed gate can only get stricter, and changing the clock won't open it",
-        sF4: "Open the gate in an emergency, rests, hidden notifications and a grey screen",
-        sNextB: "Coming later:", sNext: "your apps stay locked until the day's habits in Rimal are done.",
-        sBack: "Back to Rimal", phoneLabel: "Drawing of Serai on a phone", winLabel: "Drawing of Serai for Windows",
-        devLabel: "Phone or Windows", devPhone: "Phone", seraiPhone: "Android", seraiWin: "Windows",
-        phoneNote: "A drawing of the app. Tap the buttons at the bottom of the phone.",
-        blockShow: "Show a blocked app", blockHide: "Back to the app",
-        pLockouts: "Gates", pStats: "Stats", pSettings: "Settings", pUsage: "Usage stats", pNew: "New",
-        pLocked: "Closed until 07:00", pRunningNow: "Closed now: Evenings. It can only get stricter until it opens.",
-        pEve: "Evenings", pEveWhen: "Every sol · 21:30–07:00", pEveApps: "Blocks Instagram, TikTok and 2 more",
-        pRunUntil: "Closed until 07:00", pBreak: "1 rest", pGrey: "Grey screen", on: "On", off: "Off",
-        pScroll: "Too much scrolling", pScrollWhen: "Counts all sol · Every sol",
-        pScrollRule: "After 45 min in Instagram and YouTube in a sol, closes for 1 h", pUsed: "12 min of 45 min used",
-        pExam: "Exam week", pExamWhen: "Once · 7 Dec 08:00 – 11 Dec 18:00", pExamApps: "Blocks everything except Anki, Maps and 1 more",
-        pNext: "Next: Mon 08:00", pEmerg: "Open the gate", pEmergTxt: "Opens every gate for 15 minutes. After that it rests for 7 sols.",
-        pUse: "Open the gate", pToday: "Today", pAvg: "Daily average", pScreen: "Screen time", pScreenAvg: "Daily average: 2 h 51 min.",
-        pUnlocks: "Unlocks", pOpens: "App opens", pApps: "Apps", pMaps: "Maps",
-        pDays: ["M", "T", "W", "T", "F", "S", "S"],
-        pLook: "Look", pMode: "Mode", pDesert: "Desert", pStyle: "Style",
-        pBlockedTitle: "Instagram is blocked", pBlockedWhy: "Evenings · until 07:00", pHome: "Go to home screen",
-        wOn: "Blocking is on", wOnTxt: "Websites are filtered for every browser and app on this PC.",
-        wClosed: "Gate closed until 13:05", wClosedTxt: "Closed now: Work hours. Closed gates can only block more until they open.",
-        wWork: "Work hours", wWorkWhen: "Every sol · 10:05–13:05", wWorkWhat: "Blocks Social media, Video & streaming and 4 more", wUntil: "Closed until 13:05",
-        wAdult: "Adult sites", wAdultWhen: "All the time", wAdultWhat: "Blocks adult sites, VPN & proxy sites", wAlways: "Always closed",
-        wEve: "Evening wind-down", wEveWhen: "Mon–Thu and Sun · 22:00–07:00", wEveWhat: "Blocks Games, Shopping, News and Steam", wNext: "Next: 22:00",
         lookHeading: "Rimal in desert glass",
         lookLede: "Since version 0.7 the whole app wears frosted glass over a desert, in the same six colour schemes as this page, under its new name. The drawing is a sketch of the app, not a screenshot.",
         look1: "Glass panels over a desert that changes with the colour scheme",
@@ -1178,11 +805,11 @@
         done: "Done", "in-progress": "In progress", planned: "Planned",
         currentVersion: "Current version", milestonesDone: "Milestones done", featuresBuilt: "Features built",
         of: "of", lastUpdated: "Last updated", emptyCol: "Nothing here right now. The next phase starts soon.",
-        footer: "Rimal and Serai are personal apps, made for one person and not for sale.",
-        description: "Rimal (formerly Barycenter) is a personal notes app for Windows, and Serai is its app and website blocker for Android and Windows. Here's what's done and what's next."
+        footer: "Rimal is a personal app, made for one person and not for sale.",
+        description: "Rimal (formerly Barycenter) is a personal notes app for Windows. Here's what's done and what's next."
       },
       sv: {
-        appsLabel: "Appar", desertTitle: "Välj en öken", timeOfDay: "Tid på dygnet", dayNight: "Dag eller natt",
+        desertTitle: "Välj en öken", timeOfDay: "Tid på dygnet", dayNight: "Dag eller natt",
         day: "Dag", night: "Natt",
         desertNote: "Det här är appens sex färgteman. Moonlit Dunes är standard.",
         rEyebrow: "Anteckningsapp för Windows",
@@ -1190,37 +817,6 @@
         rTag: "En lugn plats för dina anteckningar, vanor och din tid.",
         rSub: "Barycenter bytte namn till Rimal i version 0.7. Rimal betyder ”sand” på arabiska.",
         nowOn: "Nu på version", testing: "testas just nu", toProgress: "Se vad som är byggt",
-        peekSub: "Scrolla åt höger: nu för Android och Windows",
-        sEyebrow: "App- och webbplatsblockerare för Android och Windows", sLogoAlt: "Serais logga: en port i en ökenmur med en låg sol",
-        sTag: "Stänger porten för apparna och sidorna som drar iväg dig, de timmar du själv väljer.",
-        sF1: "Portar som stängs vissa dagar och timmar, en gång, eller efter för mycket skärmtid",
-        sF2: "I mobilen: blockera en lista med appar, allt utom en lista, eller allt utom låsskärmen",
-        sF5: "I Windows: blockera sorters webbplatser och enskilda sidor i alla webbläsare, och stäng valda program",
-        sF3: "En stängd port kan bara bli strängare, och att ställa om klockan öppnar den inte",
-        sF4: "Öppna porten i nödfall, vilor, dolda aviseringar och grå skärm",
-        sNextB: "Kommer senare:", sNext: "apparna förblir låsta tills dagens vanor i Rimal är gjorda.",
-        sBack: "Tillbaka till Rimal", phoneLabel: "Teckning av Serai i en telefon", winLabel: "Teckning av Serai för Windows",
-        devLabel: "Mobil eller Windows", devPhone: "Mobil", seraiPhone: "Android", seraiWin: "Windows",
-        phoneNote: "En teckning av appen. Tryck på knapparna längst ner i telefonen.",
-        blockShow: "Visa en blockerad app", blockHide: "Tillbaka till appen",
-        pLockouts: "Portar", pStats: "Statistik", pSettings: "Inställningar", pUsage: "Användning", pNew: "Ny",
-        pLocked: "Stängd till 07:00", pRunningNow: "Stängd nu: Kvällar. Den kan bara bli strängare tills den öppnas.",
-        pEve: "Kvällar", pEveWhen: "Varje dag · 21:30–07:00", pEveApps: "Blockerar Instagram, TikTok och 2 till",
-        pRunUntil: "Stängd till 07:00", pBreak: "1 vila", pGrey: "Grå skärm", on: "På", off: "Av",
-        pScroll: "För mycket scrollande", pScrollWhen: "Räknar hela dagen · Varje dag",
-        pScrollRule: "Efter 45 min i Instagram och YouTube per dag stängs de i 1 h", pUsed: "12 min av 45 min använt",
-        pExam: "Tentavecka", pExamWhen: "En gång · 7 dec 08:00 – 11 dec 18:00", pExamApps: "Blockerar allt utom Anki, Kartor och 1 till",
-        pNext: "Nästa: mån 08:00", pEmerg: "Öppna porten", pEmergTxt: "Öppnar alla portar i 15 minuter. Sedan vilar den i 7 dagar.",
-        pUse: "Öppna porten", pToday: "I dag", pAvg: "Snitt per dag", pScreen: "Skärmtid", pScreenAvg: "Snitt per dag: 2 h 51 min.",
-        pUnlocks: "Upplåsningar", pOpens: "Appöppningar", pApps: "Appar", pMaps: "Kartor",
-        pDays: ["M", "T", "O", "T", "F", "L", "S"],
-        pLook: "Utseende", pMode: "Läge", pDesert: "Öken", pStyle: "Stil",
-        pBlockedTitle: "Instagram är blockerad", pBlockedWhy: "Kvällar · till 07:00", pHome: "Gå till hemskärmen",
-        wOn: "Blockeringen är på", wOnTxt: "Webbplatser filtreras för alla webbläsare och appar på den här datorn.",
-        wClosed: "Porten stängd till 13:05", wClosedTxt: "Stängd nu: Arbetstid. Stängda portar kan bara blockera mer tills de öppnas.",
-        wWork: "Arbetstid", wWorkWhen: "Varje dag · 10:05–13:05", wWorkWhat: "Blockerar sociala medier, video och streaming och 4 till", wUntil: "Stängd till 13:05",
-        wAdult: "Vuxensidor", wAdultWhen: "Hela tiden", wAdultWhat: "Blockerar vuxensidor, VPN- och proxysidor", wAlways: "Alltid stängd",
-        wEve: "Kvällsnedvarvning", wEveWhen: "Mån–tor och sön · 22:00–07:00", wEveWhat: "Blockerar spel, shopping, nyheter och Steam", wNext: "Nästa: 22:00",
         lookHeading: "Rimal i ökenglas",
         lookLede: "Sedan version 0.7 bär hela appen frostat glas över en öken, i samma sex färgteman som den här sidan, under sitt nya namn. Teckningen är en skiss av appen, inte en skärmbild.",
         look1: "Glaspaneler över en öken som skiftar med färgtemat",
@@ -1244,8 +840,8 @@
         done: "Klart", "in-progress": "Pågår", planned: "Planerat",
         currentVersion: "Nuvarande version", milestonesDone: "Klara etapper", featuresBuilt: "Klara funktioner",
         of: "av", lastUpdated: "Senast uppdaterad", emptyCol: "Inget här just nu. Nästa fas börjar snart.",
-        footer: "Rimal och Serai är personliga appar, gjorda för en person och inte till salu.",
-        description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows, och Serai är dess app- och webbplatsblockerare för Android och Windows. Här syns vad som är klart och vad som kommer härnäst."
+        footer: "Rimal är en personlig app, gjord för en person och inte till salu.",
+        description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows. Här syns vad som är klart och vad som kommer härnäst."
       }
     };
 
@@ -1272,7 +868,7 @@
     /* sliding highlight for any .seg group */
     function placeSeg(seg) {
       var ind = $(".ind", seg), on = $('button[aria-pressed="true"]', seg);
-      if (!ind || !on || seg.classList.contains("prod")) return;
+      if (!ind || !on) return;
       ind.style.width = on.offsetWidth + "px";
       ind.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)";
     }
@@ -1350,16 +946,7 @@
       var testing = $("#testing");
       testing.hidden = !data.testingVersion;
       testing.textContent = data.testingVersion ? data.testingVersion + " " + T.testing : "";
-      var sv = data.seraiVersion || "1.0.13", wv = data.seraiWindowsVersion;
-      $("#seraiOn").textContent = T.seraiPhone + " " + sv;
-      var sw = $("#seraiWin");
-      sw.hidden = !wv;
-      sw.className = data.seraiWindowsTesting ? "test" : "now";
-      sw.textContent = wv ? T.seraiWin + " " + wv + (data.seraiWindowsTesting ? " " + T.testing : "") : "";
-      $$(".sv-num").forEach(function (el) { el.textContent = sv; });
       $("#updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
-      $("#pDays").innerHTML = T.pDays.map(function (d) { return "<span>" + d + "</span>"; }).join("");
-      $("#blockBtnTxt").textContent = $("#blocked").hidden ? T.blockShow : T.blockHide;
       drawWeek(T);
       $$(".seg").forEach(placeSeg);
       placeInd();
@@ -1396,20 +983,16 @@
       $("#tiles").innerHTML = Desert.ORDER.map(function (id) {
         return '<button type="button" class="tile" data-desert="' + id + '" aria-pressed="' + (id === st.id) + '">' + tileSVG(id, st.mode, "t") + '<span>' + Desert.D[id].name + '</span></button>';
       }).join("");
-      $("#pTiles").innerHTML = Desert.ORDER.map(function (id) {
-        return '<button type="button" data-desert="' + id + '" aria-pressed="' + (id === st.id) + '">' + tileSVG(id, st.mode, "p") + '<span>' + Desert.D[id].name + '</span></button>';
-      }).join("");
       $("#desertSw").innerHTML = tileSVG(st.id, st.mode, "s");
       $("#desertName").textContent = Desert.D[st.id].name;
       press($(".picker .mode"), $('.picker .mode button[data-mode="' + st.mode + '"]'));
-      press($("#pMode"), $('#pMode button[data-pm="' + st.mode + '"]'));
       placeSeg($(".picker .mode"));
     }
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-desert]");
       if (t && t.tagName === "BUTTON") Desert.set(t.getAttribute("data-desert"));
-      var m = e.target.closest(".picker .mode button, #pMode button");
-      if (m) Desert.set(null, m.getAttribute("data-mode") || m.getAttribute("data-pm"));
+      var m = e.target.closest(".picker .mode button");
+      if (m) Desert.set(null, m.getAttribute("data-mode"));
     });
     Desert.onChange(function () { drawTiles(); sand.recolor(); });
 
@@ -1423,33 +1006,7 @@
     document.addEventListener("click", function (e) { if (!e.target.isConnected) return; if (!picker.hidden && !picker.contains(e.target) && e.target !== dBtn) openPicker(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !picker.hidden) { openPicker(false); dBtn.focus(); } });
 
-    /* ── Walking between Rimal and Serai ───────────────────── */
-    var world = $("#world"), hero = $(".hero"), sunEl = $("#sun");
-    function go(i, instant) {
-      world.scrollTo({ left: i * world.clientWidth, behavior: instant || reduce ? "auto" : "smooth" });
-    }
-    $$("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-go")); }); });
-    var lastStop = -1;
-    function onWorld() {
-      var p = world.scrollLeft / Math.max(1, world.scrollWidth - world.clientWidth);
-      p = Math.max(0, Math.min(1, p));
-      hero.style.setProperty("--p", p.toFixed(4));
-      sizeWorld(p);
-      $(".prod").style.setProperty("--p", p.toFixed(4));
-      var stop = p > 0.5 ? 1 : 0;
-      if (stop !== lastStop) {
-        lastStop = stop;
-        press($(".prod"), $('.prod button[data-go="' + stop + '"]'));
-        try { history.replaceState(null, "", stop ? "#serai" : location.pathname + location.search); } catch (e) {}
-      }
-    }
-    world.addEventListener("scroll", onWorld, { passive: true });
-    // the desert grows or shrinks to fit the stop you are walking to
-    var stops = $$(".stop", world);
-    function sizeWorld(p) {
-      var a = stops[0].offsetHeight, b = stops[1].offsetHeight;
-      world.style.height = Math.round(a + (b - a) * p) + "px";
-    }
+    var hero = $(".hero"), sunEl = $("#sun");
     // the sun sinks a little as you scroll down the page
     function onPage() {
       var y = window.scrollY || 0;
@@ -1575,43 +1132,10 @@
     }
     tick(); setInterval(tick, 1000);
 
-    /* ── The phone ─────────────────────────────────────────── */
-    var pnav = $("#pnav"), phone = $("#phone");
-    var titles = { home: "pLockouts", stats: "pUsage", settings: "pSettings" };
-    $$("button", pnav).forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        var v = b.getAttribute("data-pv");
-        press(pnav, b);
-        $(".ind", pnav).style.transform = "translateX(" + (i * 100) + "%)";
-        $$("#ppane .pv").forEach(function (el) { el.hidden = el.getAttribute("data-pv") !== v; });
-        var tt = $("#pTitle"); tt.setAttribute("data-i18n", titles[v]); tt.textContent = UI[lang][titles[v]];
-        $("#pNew").hidden = v !== "home";
-        $("#ppane").scrollTop = 0;
-      });
-    });
-    $$("#pStyle button").forEach(function (b) {
-      b.addEventListener("click", function () { press($("#pStyle"), b); phone.classList.toggle("solid", b.getAttribute("data-ps") === "solid"); });
-    });
-    $$("#dev button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var win = b.getAttribute("data-dev") === "win";
-        press($("#dev"), b); placeSeg($("#dev"));
-        phone.hidden = win; $("#pcwin").hidden = !win; $("#blockBtn").hidden = win;
-      });
-    });
-    $("#blockBtn").addEventListener("click", function () {
-      var bl = $("#blocked"), show = bl.hidden;
-      bl.hidden = !show;
-      this.setAttribute("aria-pressed", String(show));
-      $("#blockBtnTxt").textContent = show ? UI[lang].blockHide : UI[lang].blockShow;
-    });
-
     /* ── Start ─────────────────────────────────────────────── */
     drawTiles();
     render();
     sand.recolor(); sand.size();
-    if (location.hash === "#serai") { lastStop = -1; go(1, true); onWorld(); }
-    else onWorld();
     if (!reduce && "IntersectionObserver" in window) {
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !document.hidden) sand.start(); else sand.stop(); }); }).observe(hero);
       document.addEventListener("visibilitychange", function () { if (document.hidden) sand.stop(); else if (window.scrollY < hero.offsetHeight) sand.start(); });
@@ -1620,7 +1144,6 @@
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        go(lastStop > 0 ? 1 : 0, true); onWorld();
         sand.size(); $$(".seg").forEach(placeSeg); placeInd();
       }, 150);
     });
