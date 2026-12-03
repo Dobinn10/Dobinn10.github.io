@@ -308,107 +308,22 @@
   .lede { color: var(--muted); max-width: 62ch; margin: 0; }
   :root[data-mode="light"] .lede { color: color-mix(in srgb, var(--muted) 70%, var(--ink)); }
 
-  .look { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .feats { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 12px; }
+  .look { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 5vw, 64px); align-items: end; margin-bottom: clamp(28px, 4vw, 44px); }
+  .feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .feats li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: .96rem; }
   .feats li svg { margin-top: 3px; color: var(--accent); }
-  .hint { margin: 1.4rem 0 0; color: var(--muted); font-size: .86rem; }
+  .soon { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 1.1rem; padding: 6px 14px; border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--accent); animation: pulse 2.4s ease-in-out infinite; }
 
-  .mock {
-    container-type: inline-size; position: relative; border-radius: 22px; overflow: hidden;
-    aspect-ratio: 16 / 10.4; max-width: 100%;
+  /* the preview picture of Home: a day and a night version, shown with the page's Day/Night */
+  .shot { margin: 0; }
+  .shot a {
+    display: block; border-radius: 22px; overflow: hidden; aspect-ratio: 2848 / 1702; background: var(--sheet);
     border: 1px solid var(--glass-line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .7);
   }
-  .mock > svg.land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .m {
-    position: absolute; inset: 0;
-    display: grid; grid-template-columns: 27% minmax(0, 1fr); gap: 1.2cqw; padding: 1.2cqw;
-    font-size: 1.72cqw; line-height: 1.45; color: var(--ink);
-  }
-  .mg {
-    background: var(--glass); border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 var(--glass-hi), 0 1.4em 2.4em -1.6em rgba(0, 0, 0, .45);
-    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
-    border-radius: 1.3em;
-  }
-  .m-side { display: flex; flex-direction: column; gap: .8em; padding: .8em; min-width: 0; }
-  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: .25em; padding: .25em; border-radius: 1em; background: var(--glass-soft); position: relative; }
-  .pages button {
-    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0;
-    padding: .45em .3em .35em; border: 0; border-radius: .8em; background: transparent;
-    font-size: .86em; line-height: 1.2; color: var(--muted); cursor: pointer; transition: color .25s;
-  }
-  .pages button svg { width: 1.3em; height: 1.3em; }
-  .pages button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pages button[aria-pressed="true"], .pages button:hover { color: var(--ink); }
-  .pages .ind { position: absolute; z-index: 0; border-radius: .8em; background: var(--glass-solid); box-shadow: inset 0 1px 0 var(--glass-hi); transition: transform .42s var(--glide), width .42s, height .42s; }
-  .m-search { display: flex; justify-content: space-between; padding: .4em .8em; border-radius: 99em; background: var(--glass-soft); color: var(--muted); }
-  .m-search kbd { font: inherit; opacity: .8; }
-  .tags { display: grid; gap: .1em; }
-  .tags div { display: grid; grid-template-columns: .7em 1fr auto; align-items: center; gap: .55em; padding: .28em .55em; border-radius: 99em; }
-  .tags div.sub { padding-left: 1.6em; }
-  .tags div.cur { background: var(--glass-solid); }
-  .tags i { width: .62em; height: .62em; border-radius: 50%; background: var(--c); }
-  .tags b { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .m-foot { margin-top: auto; display: flex; gap: .5em; color: var(--muted); }
-  .m-foot span { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; background: var(--glass-soft); }
-  .m-foot svg { width: 1em; height: 1em; }
-  .m-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.2cqw; min-width: 0; min-height: 0; }
-  .ribbon { display: flex; align-items: center; gap: .4em; padding: .45em .5em; border-radius: 99em; }
-  .ribbon .t { padding: .2em .75em; border-radius: 99em; color: var(--muted); }
-  .ribbon .t.on { background: var(--glass-solid); color: var(--ink); }
-  .ribbon .sep { width: 1px; height: 1.2em; background: var(--glass-line); margin: 0 .3em; }
-  .ribbon .ic { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; font-family: var(--serif); font-size: 1.05em; }
-  .ribbon .ic.u { text-decoration: underline; text-underline-offset: .15em; }
-  .ribbon .ic svg { width: 1em; height: 1em; }
-  .timer { margin-left: auto; display: flex; align-items: center; gap: .45em; padding: .22em .75em; border-radius: 99em; background: var(--glass-solid); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .timer::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
-  .view { min-height: 0; animation: glide .42s var(--glide) both; }
-  .sheet {
-    height: 100%; overflow: hidden; background: var(--sheet); border: 1px solid var(--glass-line); border-radius: 1.3em;
-    box-shadow: inset 0 1px 0 var(--glass-hi); padding: 1.6em 2.4em;
-  }
-  .sheet h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2.2em; line-height: 1.1; }
-  .nchips { display: flex; gap: .4em; margin: .7em 0 1em; }
-  .nchips span { padding: .1em .65em; border-radius: 99em; font-size: .9em; background: color-mix(in srgb, var(--c-blue) 16%, transparent); color: var(--c-blue); }
-  .nchips span + span { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); }
-  .sheet p { margin: 0 0 .8em; font-family: var(--read); font-size: 1.07em; max-width: 52ch; }
-  .eq { margin: .2em 0 .9em; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.5em !important; color: var(--accent); }
-  .eq sub, .eq sup { font-size: .6em; }
-  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35em; }
-  .checks li { display: flex; align-items: center; gap: .6em; }
-  .checks li::before { content: ""; width: .95em; height: .95em; border-radius: .3em; border: 1.5px solid var(--muted); flex: none; }
-  .checks li.y { color: var(--muted); text-decoration: line-through; }
-  .checks li.y::before { background: var(--accent); border-color: var(--accent); }
-  .panel { height: 100%; padding: 1.2em 1.4em; display: flex; flex-direction: column; gap: .9em; }
-  .panel h4 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.7em; line-height: 1.1; }
-  .week { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 1.9em) 3.2em; align-items: center; gap: .45em .35em; }
-  .week .d { text-align: center; color: var(--muted); font-size: .85em; }
-  .week .d.today { color: var(--accent); font-weight: 600; }
-  .week .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .week .c { width: 1.5em; height: 1.5em; border-radius: 28%; justify-self: center; border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
-  .week .c.y { background: var(--c); border-color: var(--c); }
-  .week .tot { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9em; }
-  .bigt { font-family: var(--serif); font-size: 3.6em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .bigt small { display: block; font-family: var(--sans); font-size: .26em; color: var(--muted); margin-top: .3em; }
-  .day { position: relative; height: 2.4em; border-radius: .8em; background: var(--glass-soft); overflow: hidden; }
-  .day i { position: absolute; top: .35em; bottom: .35em; border-radius: .5em; background: var(--c); opacity: .9; }
-  .hours { display: flex; justify-content: space-between; color: var(--muted); font-size: .8em; font-variant-numeric: tabular-nums; margin-top: -.5em; }
-  .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
-  .totals div { padding: .55em .7em; border-radius: .9em; background: var(--glass-soft); }
-  .totals div span { display: flex; align-items: center; gap: .4em; color: var(--muted); font-size: .9em; }
-  .totals div span::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--c); }
-  .totals div b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .map { position: relative; height: 100%; border-radius: 1.3em; overflow: hidden; background: var(--sheet); border: 1px solid var(--glass-line); }
-  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .map .cap { position: absolute; left: 1em; bottom: .9em; padding: .3em .8em; border-radius: 99em; font-size: .9em; background: var(--glass-solid); border: 1px solid var(--glass-line); }
-  @container (max-width: 560px) {
-    .m { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); font-size: 2.9cqw; gap: 2cqw; padding: 2cqw; }
-    .m-side { padding: .5em; }
-    .pages { grid-template-columns: repeat(4, 1fr); }
-    .m-search, .tags, .m-foot, .ribbon .t:not(.on), .ribbon .sep, .ribbon .ic { display: none; }
-    .sheet { padding: 1.2em 1.4em; }
-  }
+  .shot img { display: block; width: 100%; height: 100%; }
+  :root[data-mode="light"] .shot .night, :root:not([data-mode="light"]) .shot .day { display: none; }
+  .shot figcaption { margin: 14px auto 0; max-width: 62ch; text-align: center; color: var(--muted); font-size: .86rem; }
 
   /* board */
   .board-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end; margin-bottom: 2.6rem; }
@@ -471,7 +386,6 @@
   }
   @media (max-width: 640px) {
     :root { --dh: clamp(130px, 22vh, 190px); }
-    .mock { aspect-ratio: 4 / 5; }
     .lang button { padding: 6px 8px; font-size: .8rem; }
     .desert-btn { padding: 5px; }
     .desert-btn .lbl-d { display: none; }
@@ -648,94 +562,27 @@
   </header>
 
   <section class="band gutter" id="look">
-    <div class="wrap look">
-      <div class="reveal">
-        <h2 class="big" data-i18n="lookHeading">Rimal in desert glass</h2>
-        <p class="lede" data-i18n="lookLede">Since version 0.7 the whole app wears frosted glass over a desert, in the same six colour schemes as this page, under its new name. The drawing is a sketch of the app, not a screenshot.</p>
+    <div class="wrap">
+      <div class="look reveal">
+        <div>
+          <p class="soon glass" data-i18n="soon">Preview · not built yet</p>
+          <h2 class="big" data-i18n="lookHeading">Coming next: Home</h2>
+          <p class="lede" data-i18n="lookLede">Home is the dashboard Rimal will open on after the OS upgrade, version 1.0. Everything due today sits on one page, so there is no jumping between pages to decide what to do. It is designed but not built yet: the picture shows the design, and it may still change.</p>
+        </div>
         <ul class="feats">
-          <li><svg class="i"><use href="#i-image"/></svg><span data-i18n="look1">Glass panels over a desert that changes with the colour scheme</span></li>
-          <li><svg class="i"><use href="#i-grid"/></svg><span data-i18n="look2">Notes, Habits, Time and Graph switch at the top of the sidebar</span></li>
-          <li><svg class="i"><use href="#i-page"/></svg><span data-i18n="look3">Your note stays on a calm, nearly solid sheet, so the text stays sharp</span></li>
+          <li><svg class="i"><use href="#i-grid"/></svg><span data-i18n="look1">Tiles for the words written, tasks due, habits, flashcards, time and recent notes</span></li>
+          <li><svg class="i"><use href="#i-clock"/></svg><span data-i18n="look2">The day's schedule down the right side, with Google Calendar in it</span></li>
+          <li><svg class="i"><use href="#i-page"/></svg><span data-i18n="look3">A slim rail of icons instead of the sidebar and ribbon, so Home gets the whole window</span></li>
         </ul>
-        <p class="hint" data-i18n="lookHint">Try the four buttons in the drawing, or pick another desert at the top of the page.</p>
       </div>
 
-      <div class="mock reveal" id="mock" role="group" aria-label="Drawing of Rimal in the desert glass look" data-i18n-aria="mockLabel">
-        <svg class="land" viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient></defs>
-          <rect width="160" height="104" fill="url(#mSky)"/>
-          <g id="mStars" style="opacity:var(--stars)" fill="var(--ink)"></g>
-          <circle cx="117" cy="56" r="11" fill="var(--sun)" opacity=".9"/>
-          <path fill="var(--d1)" d="M0 72 C24 62 50 64 78 73 S128 70 160 62 V104 H0Z"/>
-          <path fill="var(--d2)" d="M0 84 C26 76 58 78 94 87 S140 81 160 79 V104 H0Z"/>
-          <path fill="var(--d3)" d="M0 96 C40 89 92 91 160 97 V104 H0Z"/>
-        </svg>
-        <div class="m">
-          <aside class="m-side mg">
-            <div class="pages" id="pages">
-              <span class="ind" id="pagesInd"></span>
-              <button type="button" data-view="notes" aria-pressed="true"><svg class="i"><use href="#i-page"/></svg><span data-i18n="mNotes">Notes</span></button>
-              <button type="button" data-view="habits" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.6L16 9.5"/></svg><span data-i18n="mHabits">Habits</span></button>
-              <button type="button" data-view="time" aria-pressed="false"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="mTime">Time</span></button>
-              <button type="button" data-view="graph" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l7.6 1M7 8.2l2.2 7.6M16.4 10l-4.6 6.3"/></svg><span data-i18n="mGraph">Graph</span></button>
-            </div>
-            <div class="m-search"><span data-i18n="mSearch">Search</span><kbd>Ctrl+P</kbd></div>
-            <div class="tags">
-              <div style="--c:var(--muted)"><i></i><span data-i18n="mInbox">Inbox</span><b>4</b></div>
-              <div style="--c:var(--c-blue)"><i></i><span data-i18n="mSchool">School</span><b>23</b></div>
-              <div class="sub cur" style="--c:var(--c-teal)"><i></i><span data-i18n="mPhysics">Physics</span><b>9</b></div>
-              <div style="--c:var(--c-green)"><i></i><span data-i18n="mReading">Reading</span><b>12</b></div>
-              <div style="--c:var(--c-yellow)"><i></i><span data-i18n="mIdeas">Ideas</span><b>7</b></div>
-              <div style="--c:var(--c-orange)"><i></i><span>Rimal</span><b>15</b></div>
-            </div>
-            <div class="m-foot">
-              <span><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
-              <span><svg class="i"><use href="#i-settings"/></svg></span>
-            </div>
-          </aside>
-          <div class="m-main">
-            <div class="ribbon mg">
-              <span class="t on" data-i18n="mHome">Home</span><span class="t" data-i18n="mInsert">Insert</span><span class="t" data-i18n="mView">View</span>
-              <span class="sep"></span>
-              <span class="ic"><b>B</b></span><span class="ic"><i>I</i></span><span class="ic u">U</span>
-              <span class="timer"><span data-i18n="mDeep">Deep work</span> <span class="clock" data-short="1">0:42</span></span>
-            </div>
-            <div class="view" data-for="notes">
-              <article class="sheet">
-                <h3 data-i18n="nTitle">How dunes move</h3>
-                <div class="nchips"><span>+school/physics</span><span data-i18n="nLink">@Wind and erosion</span></div>
-                <p data-i18n="nP1">Wind rolls sand grains up the gentle side of a dune and drops them over the crest. The steep side keeps slipping, so the whole dune creeps forward, a few metres a year.</p>
-                <p class="eq">q = C · (ρ / g) · u<sub>*</sub><sup>3</sup></p>
-                <p data-i18n="nP2">Twice the wind moves about eight times as much sand.</p>
-                <ul class="checks"><li class="y" data-i18n="nT1">Read chapter 4</li><li data-i18n="nT2">Work through problem 4.12</li></ul>
-              </article>
-            </div>
-            <div class="view mg panel" data-for="habits" hidden>
-              <h4 data-i18n="hTitle">This week</h4>
-              <div class="week" id="week"></div>
-            </div>
-            <div class="view mg panel" data-for="time" hidden>
-              <div class="bigt"><span class="clock">0:42:17</span><small data-i18n="tRunning">Deep work, running</small></div>
-              <div class="day">
-                <i style="--c:var(--c-blue);left:4%;width:21%"></i>
-                <i style="--c:var(--accent);left:28%;width:18%"></i>
-                <i style="--c:var(--c-green);left:52%;width:9%"></i>
-                <i style="--c:var(--accent);left:66%;width:8%"></i>
-              </div>
-              <div class="hours"><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span></div>
-              <div class="totals">
-                <div style="--c:var(--accent)"><span data-i18n="mDeep">Deep work</span><b>2 h 40 min</b></div>
-                <div style="--c:var(--c-blue)"><span data-i18n="mSchool">School</span><b>2 h 30 min</b></div>
-                <div style="--c:var(--c-green)"><span data-i18n="tTraining">Training</span><b>1 h 05 min</b></div>
-              </div>
-            </div>
-            <div class="view map" data-for="graph" hidden>
-              <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" id="graphSvg" aria-hidden="true"></svg>
-              <span class="cap" data-i18n="gCap">Notes and their links, as a calm map</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <figure class="shot reveal">
+        <a href="rimal-home-preview-night.webp" id="shotLink">
+          <img class="night" src="rimal-home-preview-night.webp" width="2848" height="1702" loading="lazy" decoding="async" alt="Preview of Rimal's Home dashboard: a greeting, the words written this week, tasks due, today's habits, flashcards, time tracked, recent notes and the day's schedule" data-i18n-alt="shotAlt">
+          <img class="day" src="rimal-home-preview-day.webp" width="2848" height="1702" loading="lazy" decoding="async" alt="Preview of Rimal's Home dashboard: a greeting, the words written this week, tasks due, today's habits, flashcards, time tracked, recent notes and the day's schedule" data-i18n-alt="shotAlt">
+        </a>
+        <figcaption data-i18n="shotCap">A preview of Home in Moonlit Dunes, with made-up example data. Click or tap the picture to see it full size.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -782,24 +629,14 @@
         rTag: "A quiet place for your notes, habits and time.",
         rSub: "Barycenter became Rimal with version 0.7. Rimal means “sands” in Arabic.",
         nowOn: "On version", testing: "is being tested", toProgress: "See what's built",
-        lookHeading: "Rimal in desert glass",
-        lookLede: "Since version 0.7 the whole app wears frosted glass over a desert, in the same six colour schemes as this page, under its new name. The drawing is a sketch of the app, not a screenshot.",
-        look1: "Glass panels over a desert that changes with the colour scheme",
-        look2: "Notes, Habits, Time and Graph switch at the top of the sidebar",
-        look3: "Your note stays on a calm, nearly solid sheet, so the text stays sharp",
-        lookHint: "Try the four buttons in the drawing, or pick another desert at the top of the page.",
-        mockLabel: "Drawing of Rimal in the desert glass look",
-        mNotes: "Notes", mHabits: "Habits", mTime: "Time", mGraph: "Graph", mSearch: "Search",
-        mInbox: "Inbox", mSchool: "School", mPhysics: "Physics", mReading: "Reading", mIdeas: "Ideas",
-        mHome: "Home", mInsert: "Insert", mView: "View", mDeep: "Deep work",
-        nTitle: "How dunes move", nLink: "@Wind and erosion",
-        nP1: "Wind rolls sand grains up the gentle side of a dune and drops them over the crest. The steep side keeps slipping, so the whole dune creeps forward, a few metres a year.",
-        nP2: "Twice the wind moves about eight times as much sand.",
-        nT1: "Read chapter 4", nT2: "Work through problem 4.12",
-        hTitle: "This week", days: ["M", "T", "W", "T", "F", "S", "S"],
-        habits: ["Read 30 min", "Training", "Anki", "Morning routine"],
-        tRunning: "Deep work, running", tTraining: "Training",
-        gCap: "Notes and their links, as a calm map",
+        lookHeading: "Coming next: Home",
+        soon: "Preview · not built yet",
+        lookLede: "Home is the dashboard Rimal will open on after the OS upgrade, version 1.0. Everything due today sits on one page, so there is no jumping between pages to decide what to do. It is designed but not built yet: the picture shows the design, and it may still change.",
+        look1: "Tiles for the words written, tasks due, habits, flashcards, time and recent notes",
+        look2: "The day's schedule down the right side, with Google Calendar in it",
+        look3: "A slim rail of icons instead of the sidebar and ribbon, so Home gets the whole window",
+        shotAlt: "Preview of Rimal's Home dashboard: a greeting, the words written this week, tasks due, today's habits, flashcards, time tracked, recent notes and the day's schedule",
+        shotCap: "A preview of Home in Moonlit Dunes, with made-up example data. Click or tap the picture to see it full size.",
         heading: "What's built, and what's next",
         lede: "Rimal is a personal notes app for Windows. Every note is a plain markdown file in a folder you choose, grouped with tags and connected with links. Next to the notes live a habit tracker and a time tracker. This page follows the work, one version at a time.",
         done: "Done", "in-progress": "In progress", planned: "Planned",
@@ -817,24 +654,14 @@
         rTag: "En lugn plats för dina anteckningar, vanor och din tid.",
         rSub: "Barycenter bytte namn till Rimal i version 0.7. Rimal betyder ”sand” på arabiska.",
         nowOn: "Nu på version", testing: "testas just nu", toProgress: "Se vad som är byggt",
-        lookHeading: "Rimal i ökenglas",
-        lookLede: "Sedan version 0.7 bär hela appen frostat glas över en öken, i samma sex färgteman som den här sidan, under sitt nya namn. Teckningen är en skiss av appen, inte en skärmbild.",
-        look1: "Glaspaneler över en öken som skiftar med färgtemat",
-        look2: "Anteckningar, Vanor, Tid och Graf byts högst upp i sidofältet",
-        look3: "Anteckningen ligger på ett lugnt, nästan täckande blad, så texten förblir skarp",
-        lookHint: "Prova de fyra knapparna i teckningen, eller välj en annan öken högst upp på sidan.",
-        mockLabel: "Teckning av Rimal i ökenglasstilen",
-        mNotes: "Anteckningar", mHabits: "Vanor", mTime: "Tid", mGraph: "Graf", mSearch: "Sök",
-        mInbox: "Inkorg", mSchool: "Skola", mPhysics: "Fysik", mReading: "Läsning", mIdeas: "Idéer",
-        mHome: "Start", mInsert: "Infoga", mView: "Visa", mDeep: "Djupt arbete",
-        nTitle: "Hur dyner rör sig", nLink: "@Vind och erosion",
-        nP1: "Vinden rullar sandkorn uppför dynens flacka sida och släpper dem över krönet. Den branta sidan rasar hela tiden, så hela dynen kryper framåt, några meter om året.",
-        nP2: "Dubbelt så stark vind flyttar ungefär åtta gånger så mycket sand.",
-        nT1: "Läs kapitel 4", nT2: "Räkna uppgift 4.12",
-        hTitle: "Den här veckan", days: ["M", "T", "O", "T", "F", "L", "S"],
-        habits: ["Läsa 30 min", "Träning", "Anki", "Morgonrutin"],
-        tRunning: "Djupt arbete, pågår", tTraining: "Träning",
-        gCap: "Anteckningar och deras länkar, som en lugn karta",
+        lookHeading: "Härnäst: Hem",
+        soon: "Förhandsvisning · inte byggt än",
+        lookLede: "Hem är översikten som Rimal kommer att öppna på efter OS-uppgraderingen, version 1.0. Allt som ska göras i dag finns på en sida, så man slipper hoppa mellan sidorna för att bestämma vad man ska göra. Den är designad men inte byggd än: bilden visar designen, och den kan fortfarande ändras.",
+        look1: "Rutor för skrivna ord, uppgifter, vanor, minneskort, tid och senaste anteckningar",
+        look2: "Dagens schema längs högra kanten, med Google Kalender i det",
+        look3: "En smal list med ikoner i stället för sidofältet och menyfliksområdet, så att Hem får hela fönstret",
+        shotAlt: "Förhandsvisning av Rimals översikt Hem: en hälsning, veckans skrivna ord, uppgifter, dagens vanor, minneskort, spårad tid, senaste anteckningar och dagens schema",
+        shotCap: "En förhandsvisning av Hem i Moonlit Dunes, med påhittade exempeldata. Bilden är på engelska. Klicka eller tryck på den för att se den i full storlek.",
         heading: "Det som är byggt, och det som kommer",
         lede: "Rimal är en personlig anteckningsapp för Windows. Varje anteckning är en vanlig markdown-fil i en mapp du själv väljer, grupperad med taggar och ihopkopplad med länkar. Bredvid anteckningarna finns en vanespårare och en tidsspårare. Den här sidan följer arbetet, en version i taget.",
         done: "Klart", "in-progress": "Pågår", planned: "Planerat",
@@ -947,9 +774,8 @@
       testing.hidden = !data.testingVersion;
       testing.textContent = data.testingVersion ? data.testingVersion + " " + T.testing : "";
       $("#updated").textContent = data.updated ? T.lastUpdated + " " + tr(data.updated) : "";
-      drawWeek(T);
       $$(".seg").forEach(placeSeg);
-      placeInd();
+      placeShot();
       firstRender = false;
     }
 
@@ -1021,9 +847,6 @@
         html += '<i class="' + (r() > .86 ? "b" : "") + '" style="left:' + (r() * 100).toFixed(2) + '%;top:' + (r() * 100).toFixed(2) + '%;animation-delay:-' + (r() * 5).toFixed(2) + 's;animation-duration:' + (4 + r() * 4).toFixed(1) + 's"></i>';
       }
       $("#stars").innerHTML = html;
-      var m = "";
-      for (var j = 0; j < 14; j++) m += '<circle cx="' + (r() * 160).toFixed(1) + '" cy="' + (r() * 50).toFixed(1) + '" r="' + (0.25 + r() * 0.35).toFixed(2) + '"/>';
-      $("#mStars").innerHTML = m;
     })();
 
     /* blowing sand: a few hundred grains carried by the wind, near the dunes */
@@ -1073,64 +896,10 @@
       return { size: size, start: start, stop: stop, recolor: recolor };
     })();
 
-    /* ── The drawing of Rimal ──────────────────────────────── */
     function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-    function drawWeek(T) {
-      var ticks = [[1,1,1,0,1,0,0], [1,0,1,0,1,0,0], [1,1,1,1,1,0,0], [1,1,0,1,1,0,0]];
-      var cols = ["var(--c-green)", "var(--accent)", "var(--c-blue)", "var(--c-orange)"];
-      var goals = [7, 3, 7, 5];
-      var html = '<span></span>';
-      T.days.forEach(function (d, i) { html += '<span class="d' + (i === 4 ? " today" : "") + '">' + d + "</span>"; });
-      html += '<span></span>';
-      T.habits.forEach(function (h, r) {
-        html += '<span class="n">' + esc(h) + "</span>";
-        var n = 0;
-        ticks[r].forEach(function (t) { if (t) n++; html += '<span class="c' + (t ? " y" : "") + '" style="--c:' + cols[r] + '"></span>'; });
-        html += '<span class="tot">' + n + " / " + goals[r] + "</span>";
-      });
-      $("#week").innerHTML = html;
-    }
-    (function graph() {
-      var r = seeded(5);
-      var hubs = [
-        { x: 58, y: 52, c: "var(--c-blue)", n: 7 }, { x: 128, y: 40, c: "var(--c-green)", n: 6 },
-        { x: 150, y: 86, c: "var(--accent)", n: 5 }, { x: 88, y: 92, c: "var(--c-yellow)", n: 4 }
-      ];
-      var lines = "", dots = "";
-      hubs.forEach(function (h, hi) {
-        for (var k = 0; k < h.n; k++) {
-          var a = r() * 6.28, d = 12 + r() * 14, x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d * .8;
-          lines += '<line x1="' + h.x + '" y1="' + h.y + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
-          dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.7" fill="var(--ink)" opacity=".75"/>';
-        }
-        if (hi) lines += '<line x1="' + hubs[hi - 1].x + '" y1="' + hubs[hi - 1].y + '" x2="' + h.x + '" y2="' + h.y + '" stroke-dasharray="2 2"/>';
-      });
-      var hubDots = hubs.map(function (h) { return '<circle cx="' + h.x + '" cy="' + h.y + '" r="4.6" fill="' + h.c + '"/><circle cx="' + h.x + '" cy="' + h.y + '" r="7.5" fill="none" stroke="' + h.c + '" stroke-opacity=".35"/>'; }).join("");
-      $("#graphSvg").innerHTML = '<g stroke="var(--muted)" stroke-opacity=".45" stroke-width=".6">' + lines + "</g>" + dots + hubDots;
-    })();
-    var pagesEl = $("#pages"), indEl = $("#pagesInd");
-    function placeInd() {
-      var on = $('button[aria-pressed="true"]', pagesEl);
-      if (!on) return;
-      indEl.style.width = on.offsetWidth + "px"; indEl.style.height = on.offsetHeight + "px";
-      indEl.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
-    }
-    $$("button", pagesEl).forEach(function (b) {
-      b.addEventListener("click", function () {
-        var v = b.getAttribute("data-view");
-        press(pagesEl, b);
-        $$("#mock .view").forEach(function (el) { el.hidden = el.getAttribute("data-for") !== v; });
-        placeInd();
-      });
-    });
-    var t0 = Date.now() - (42 * 60 + 17) * 1000;
-    function tick() {
-      var s = Math.floor((Date.now() - t0) / 1000);
-      var h = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
-      var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
-      $$("#mock .clock").forEach(function (c) { c.textContent = c.getAttribute("data-short") ? h + ":" + p2(mi) : h + ":" + p2(mi) + ":" + p2(se); });
-    }
-    tick(); setInterval(tick, 1000);
+    /* the preview picture follows Day/Night, and its link opens the one that shows */
+    function placeShot() { $("#shotLink").href = root.getAttribute("data-mode") === "light" ? "rimal-home-preview-day.webp" : "rimal-home-preview-night.webp"; }
+    Desert.onChange(placeShot);
 
     /* ── Start ─────────────────────────────────────────────── */
     drawTiles();
@@ -1144,10 +913,10 @@
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        sand.size(); $$(".seg").forEach(placeSeg); placeInd();
+        sand.size(); $$(".seg").forEach(placeSeg);
       }, 150);
     });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$(".seg").forEach(placeSeg); placeInd(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$(".seg").forEach(placeSeg); });
   })();
   </script>
 </body>
