@@ -371,6 +371,8 @@
   footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; text-align: center; }
   footer .marks { display: inline-flex; gap: 6px; }
   footer img { width: 30px; height: 30px; display: block; }
+  footer a { color: inherit; text-underline-offset: 3px; }
+  footer a:hover { color: var(--ink); }
 
   /* the page arrives softly as you scroll, where the browser supports it */
   @supports (animation-timeline: view()) {
@@ -604,6 +606,7 @@
       <span class="marks"><img src="rimal-icon-small.svg" alt=""></span>
       <span data-i18n="footer">Rimal is a personal app, made for one person and not for sale.</span>
       <span id="updated"></span>
+      <span><a href="privacy.html" data-i18n="privacy">Privacy</a> · <a href="terms.html" data-i18n="terms">Terms</a></span>
     </div>
   </footer>
 
@@ -643,6 +646,7 @@
         currentVersion: "Current version", milestonesDone: "Milestones done", featuresBuilt: "Features built",
         of: "of", lastUpdated: "Last updated", emptyCol: "Nothing here right now. The next phase starts soon.",
         footer: "Rimal is a personal app, made for one person and not for sale.",
+        privacy: "Privacy", terms: "Terms",
         description: "Rimal (formerly Barycenter) is a personal notes app for Windows. Here's what's done and what's next."
       },
       sv: {
@@ -668,6 +672,7 @@
         currentVersion: "Nuvarande version", milestonesDone: "Klara etapper", featuresBuilt: "Klara funktioner",
         of: "av", lastUpdated: "Senast uppdaterad", emptyCol: "Inget här just nu. Nästa fas börjar snart.",
         footer: "Rimal är en personlig app, gjord för en person och inte till salu.",
+        privacy: "Integritet", terms: "Villkor",
         description: "Rimal (tidigare Barycenter) är en personlig anteckningsapp för Windows. Här syns vad som är klart och vad som kommer härnäst."
       }
     };

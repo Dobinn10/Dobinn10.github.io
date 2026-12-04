@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimal privacy policy</title>
+<meta name="description" content="What Rimal does with your notes and your Google Calendar.">
+<meta name="theme-color" content="#0C1426">
+<link rel="icon" type="image/png" href="rimal-icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Moonlit Dunes, as on the main page: night by default, day when the visitor's system is light. */
+  :root {
+    color-scheme: dark;
+    --ground: #0C1426; --ink: #E8F0FA; --muted: #9DB0C8; --accent: #A8C8F0; --line: rgba(255, 255, 255, 0.17);
+  }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --ground: #F4F1EA; --ink: #1C2433; --muted: #55617A; --accent: #1F5FA8; --line: rgba(28, 36, 51, 0.16); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.65 Newsreader, Georgia, serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 16px 72px; }
+  .back { font: 500 .9rem/1 "Instrument Sans", "Segoe UI", system-ui, sans-serif; color: var(--muted); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+  .back:hover { color: var(--ink); }
+  .back img { width: 28px; height: 28px; }
+  h1 { font: 400 clamp(2.2rem, 6vw, 3rem)/1.1 "Instrument Serif", Georgia, serif; margin: 28px 0 6px; }
+  h2 { font: 600 1.05rem/1.3 "Instrument Sans", "Segoe UI", system-ui, sans-serif; margin: 32px 0 6px; }
+  .date { color: var(--muted); margin: 0 0 24px; font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif; font-size: .9rem; }
+  p, li { margin: 0 0 12px; }
+  ul { padding-left: 1.2em; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font: .88rem/1.5 "Instrument Sans", "Segoe UI", system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./"><img src="rimal-icon-small.svg" alt="">Rimal</a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated 4 December 2026</p>
+
+  <p>Rimal is a personal notes app for Windows, shared with a few friends. It is not sold, it shows no ads, and it has no servers of its own.</p>
+
+  <h2>Your notes</h2>
+  <p>Your notes are plain files in a folder you pick on your own computer. Rimal never uploads them anywhere. Its settings and its other data stay on your computer too.</p>
+
+  <h2>Google Calendar</h2>
+  <p>If you choose to connect your Google account, Rimal asks Google for permission to see and change the events in your calendars. It uses that permission only to:</p>
+  <ul>
+    <li>show your events inside Rimal, and</li>
+    <li>add, move or change events when you plan your day in Rimal.</li>
+  </ul>
+  <p>Your calendar data goes straight between your computer and Google. It is never sent to the person who made Rimal or to anyone else, never sold, and never used for ads or to train AI. Anything Rimal keeps from your calendar stays on your computer. The key that keeps you signed in is kept in Windows Credential Manager on your computer.</p>
+  <p>Rimal's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>Stopping</h2>
+  <p>You can disconnect Google at any time: sign out in Rimal's settings, which deletes the sign-in key from your computer, or remove Rimal on your <a href="https://myaccount.google.com/connections">Google account's connections page</a>.</p>
+
+  <h2>No tracking</h2>
+  <p>Rimal has no analytics and no tracking. This website is hosted on GitHub Pages, which may keep ordinary visit logs (see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>), and it loads its fonts from Google Fonts.</p>
+
+  <h2>Questions</h2>
+  <p>Ask the person who gave you Rimal, or write to <a href="https://github.com/Dobinn10">Dobinn10 on GitHub</a>.</p>
+  <footer><a href="./">Rimal</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+</main>
+</body>
+</html>
